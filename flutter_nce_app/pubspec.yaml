@@ -1,7 +1,7 @@
 name: english_learn
 description: "新概念英语学习 App"
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.12.2

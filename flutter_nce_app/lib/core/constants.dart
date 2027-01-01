@@ -2,7 +2,7 @@
 library;
 
 const String kAppName = '新概念英语学习';
-const String kAppVersion = '0.2.0';
+const String kAppVersion = '0.3.0';
 
 /// 资源清单默认地址：Android 模拟器访问宿主机 localhost 的别名。
 /// 真机请在「离线资源管理」里改成电脑局域网地址（资源服务启动时会打印）。
