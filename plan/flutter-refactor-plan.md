@@ -2,11 +2,12 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 文档状态 | **v1.1**（M0、M1、M2、M3、M4、M5 已实施完成；含外观/字体、离线模型下载、单词本、我的/设置重构、本地备份恢复、GitHub 资源镜像与 v1.1 开源字体扩展/主题化课文页头部/离线 Kokoro 单词朗读/随包封面；真机验收统一待设备） |
-| 编写日期 | 2026-12-28（v1.1 修订：2027-01-01） |
+| 文档状态 | **v1.2**（M0、M1、M2、M3、M4、M5 已实施完成；含外观/字体、离线模型下载、单词本、我的/设置重构、本地备份恢复、GitHub 资源镜像、v1.1 开源字体/主题化课文页头部/离线 Kokoro 单词朗读/随包封面、**v1.2 Go 自托管后端 + 可选账号与云端同步 + 目录重整**；真机验收统一待设备） |
+| 编写日期 | 2026-12-28（v1.2 修订：2027-01-01） |
 | 范围 | 用 Flutter 重新实现现有 uniapp 版全部功能；新增 ①AI 单词数据清洗 ②智能音频对齐（句子-音频同步 / 跟读 / 端侧 ASR 模型管理） ③完整练习中心 ④本地资源服务 + 手动 zip 导入 |
-| 新工程位置（建议） | `flutter_nce_app/`（不动现有 `uniapp-nce-app/`，作为并行参考直到对齐验收） |
-| 数据/对齐/服务工具位置（建议） | `tools/data_pipeline/`、`tools/alignment/`（Python + ffmpeg + WhisperX）、`tools/resource_server/`（Python 本地资源服务） |
+| 新工程位置（建议） | `flutter_nce_app/`（Flutter 独立工程，保留原名以兼容 CI/文档路径） |
+| 数据/对齐/服务工具位置（建议） | `tools/data_pipeline/`、`tools/alignment/`（Python 工具：清洗与数据处理）、`tools/resource_server/`（仅开发期本地小工具） |
+| 后端位置（v1.2） | `server_go/`（Go + bbolt 内嵌数据库：资源分发 / 用户注册登录 / 学习数据同步 / Docker 部署） |
 
 ### 变更记录
 
@@ -23,6 +24,7 @@
 | v0.9 | 外观与字体 + 离线模型下载增强：Me 页新增「外观与字体」卡片——主题风格（默认蓝白 / 薄荷 / 书卷·暖纸陶土类似 Claude）、明暗模式（跟随系统/浅色/深色）、界面字体（系统默认 / 霞鹜文楷）；`AppearanceController` 持久化 `appearance.*`，`AppTheme.build` 驱动全局 `MaterialApp`；内置 **LXGW WenKai Lite** v1.530（13.3MB，SIL OFL 1.1，`OFL.txt` 入 LicenseRegistry）；`/downloads` 页新增「端侧离线模型」区（复用 `ModelsList`，支持下载/续传/启停/校验/删除，资源地址变更自动刷新模型清单）；修复 M5 收尾问题（跟读 WAV/流式录音、口音切换、模型停用、反馈联系方式、断点续传展示、manifest `latestAppVersion`）；Flutter 测试 191 条、analyze 0 issues、release 通用包 155.2MB / arm64 分包 59.9MB |
 | v1.0 | 单词本 + 我的/设置重构 + 本地备份 + 资源镜像：DB schema v3 新增 `wordbook` 表（快照式保存，资源包重导不丢）；课文单词 Tab 点击单词标题/书签按钮收录或移出，`/words` 支持搜索/TTS 朗读/移出/清空；修复单词朗读在 TTS 不可用时误播课文句子音频（改为仅提示）；我的页改为 SVG 本地账户头像 + 昵称 + 一级菜单（单词本/学习统计/数据备份与恢复/设置）；新增设置一级页 `/settings`（顶部金刚区：外观字体/播放设置/离线资源/模型中心；分组二级菜单）与 `/settings/appearance`；新增 `/backup` 本地 JSON 备份导出/导入（学习进度、练习、错题、复习、跟读、单词本、`app_settings` 与 `appearance./profile./feedback./playback./resource./alignment.calib.` 偏好，事务回滚，不含资源包/模型/下载记录）；离线资源页支持仅保存地址与 GitHub 镜像预设（不使用/gh-proxy.com/ghfast.top/自定义前缀，支持 `{url}` 占位，仅重写 GitHub 域名，manifest/资源包/模型下载统一生效）；Flutter 测试 210 条全过、analyze 0 issues |
 | v1.1 | 视觉与朗读增强（2027-01-01）：①界面字体扩展为系统默认 + 5 套随包开源字体（霞鹜文楷 / **阿里巴巴普惠体 3.0** / 思源黑体 / 思源宋体 / 得意黑），字体许可入 LicenseRegistry；②课文页顶部蓝紫渐变改为 `NcePalette` 主题扩展（默认蓝 / 薄荷绿 / 书卷陶土 × 明暗），`LessonHeader` 跟随主题并加光斑装饰；③单词朗读改为**离线优先**：新增 `word_tts` 模型角色与 Kokoro v1.1-zh int8 模型（`tts-kokoro-int8-multi-lang-v1_1.zip` 174.3MB，Apache-2.0，us=0/uk=2/zh=3 音色），后台 Isolate 加载 sherpa-onnx `OfflineTts`，合成「单词 + 释义」WAV 并缓存，未安装/失败回退系统 TTS，失败提示可「去下载」；④课程封面随资源包封装：`dataVersion=6`、`coverFile=cover.jpg`、DB schema v4（`books.cover_path`），`BookCover` 本地文件优先，`ZipLimits` 允许图片；资源包重建 68/68 校验通过；Flutter 测试 226 条（225 通过 + 1 手动跳过）、Python 管线 38 条全过、release 通用包 175.7MB（arm64 分包 78.9MB） |
+| v1.2 | 自托管后端与可选云端同步（2027-01-01）：删除旧项目 `uniapp-nce-app/`、`java_parse_project/` 并初始化 git 基线；目录梳理为 `待处理资源/`（原始素材）、`server_go/`（**真正后端**：Go 1.26 + bbolt + Argon2id + 不透明会话令牌；资源分发 `/manifest.json` `/packs/{name}`(Range/206/416/HEAD) `/models/manifest.json` `/models/{name}` 与旧协议完全兼容；账号 `/api/v1/auth/{register,login,logout}`、`/api/v1/me`(GET/DELETE 带密码)；同步 `/api/v1/sync/push`（≤500 条/批，LWW 按 `updatedAtMs`，被拒回传服务端当前版本）、`/api/v1/sync/pull?since&limit`（增量、分页、`nextRev/serverRev/hasMore`），8 张表白名单、用户隔离、墓碑；Dockerfile 多阶段静态编译 + compose（`data` 卷 + 只读 `dist` 卷）；`go test ./...` 全过并用真实 2.1G 资源包冒烟）、`tools/`（Python 清洗与数据处理；`resource_server` 保留但文档注明仅开发小工具）、`flutter_nce_app/`、`doc/`、`plan/`；Flutter 侧 DB schema v5 新增 `sync_shadow`，`features/sync/`（SyncService 影子表 diff + 自然键 + 墓碑 + LWW 冲突回退 + 分页/服务端重置归零；SyncController/SyncPage `/sync` 地址保存/测试连接/注册登录/托管开关/立即同步/退出/注销账号；应用回前台自动同步节流 60s；设置与我的入口、协议新增「四、可选的云端托管与同步」）；同步范围 8 张学习表，不含设备偏好/资源包/模型/录音；Flutter 测试 235 通过（+2 手动跳过）、analyze 0 issues，并对真实 Go 后端端到端联调通过（注册→推送→第二设备登录拉取→注销） |
 
 ---
 
@@ -34,9 +36,9 @@
 | 2 | 端侧 ASR | **接受**，并配备**模型下载管理**（模型中心：下载 / 校验 / 启用 / 删除） | 新增 `models/manifest.json`、`asr_models` 表、`/models` 页；实时对齐与跟读评分按角色下载，主包体不膨胀 |
 | 3 | 底部 Tab | **3 Tab：课程 / 练习 / 我的**，路由与页面按需可扩展 | §3.3 路由表按 3 Tab 组织 |
 | 4 | NCE2 缺课 | **补齐**：缺的是**第 4 课 `04_An Exciting Trip`**（美音 mp3 / 英音 mp3 / lrc 磁盘全在，仅 JSON 缺录，id 空缺正好是 4） | M1 补录为 id=4；总课数 275 → **276 课** |
-| 5 | 资源分发 | 暂用 **Python 本地资源服务**（局域网 HTTP，支持 Range），不上 CDN；App 支持**手动选择手机里的 zip 导入**；资源包可通过分享链接/文件直接发给他人导入 | 新增 `tools/resource_server/`；`/downloads` 增加「导入本地资源包」；后期把同一套 manifest 挪到 CDN 即可 |
+| 5 | 资源分发 | 开发期用 **Python 本地资源小工具**（`tools/resource_server/`，仅开发/内测）；**v1.2 起正式后端为 `server_go/`**（同协议 + 账号 + 同步 + Docker）；App 支持**手动选择手机里的 zip 导入**；公开静态 JSON / CDN 亦可（`packUrl` 直链或相对路径） | `/downloads` 增加「导入本地资源包」；`server_go` 完全兼容现有 manifest 协议，App 资源地址直接指向 Go 服务即可 |
 | 6 | 目标平台 | **Android 优先**（`minSdk 24`），iOS 目录与平台抽象预留，待有 Mac 环境再开 | M0–M5 验收只要求 Android 真机；平台相关代码收敛在 `core/` |
-| 7 | 旧版去留 | **保留 `uniapp-nce-app/` 作参考**，不删不改；Flutter 版验收后也保留 | 新工程独立目录 `flutter_nce_app/`，两者互不依赖 |
+| 7 | 旧版去留 | ~~保留 `uniapp-nce-app/` 作参考~~ → **v1.2（2027-01-01）已物理删除 `uniapp-nce-app/` 与 `java_parse_project/`**（数据核对无丢失：`nce_data.json` 与 `待处理资源/` 副本字节一致，原型 HTML 在 `doc/`，解析 JSON 在 `待处理资源/learn_data/`） | 历史仅保留在 git 记录与文档中 |
 | 8 | 单词发音 | **系统 TTS（`flutter_tts`）**，不打包离线发音库；句子/词句片段仍播资源包 mp3 | 单词喇叭：TTS 读词 + 释义；句子喇叭：mp3 片段（词级时间戳可用时） |
 | 9 | 模型 ID | **待定**：M5 实测 sherpa-onnx 候选模型后回填 `models/manifest.json`；App 只按 `role` 选模型，不硬编码模型 ID/文件名 | 换模型零代码改动，只需更新 manifest |
 | 10 | 分享主路径 | **直接把分册 zip 发给对方 → 对方在 App 内手动导入**；本地服务（默认端口 **8000**）用于开发/内测拉取与扫码配地址 | 细化见 §3.5.2 / §3.5.3；体积与微信限制对策见 §9 |
@@ -55,7 +57,7 @@
 
 ### 1.2 非目标（本期不做）
 
-- 不做账号体系 / 云端同步（可预留字段）。
+- ~~不做账号体系 / 云端同步~~ → **v1.2 调整**：改为**可选的用户信息服务端托管**（默认关闭、纯本地；用户在「账号与同步」自行填写服务端地址并注册登录后才上传；服务端为自托管 `server_go/`）。
 - 不做在线课程商城、社区、UGC。
 - 不替换教材内容本身（不修改课文文本，只做清洗与标注；译文沿用现有数据，仅做格式归一）。
 - 不做公网部署的正式 CDN / 外网穿透（本地服务仅开发与内测阶段使用）。
@@ -211,7 +213,18 @@ flutter_nce_app/
   integration_test/            # 真机播放/导入集成测试
 ```
 
-**工具目录（仓库根，Python）**
+**后端目录（仓库根，Go；v1.2 新增，真正的服务端）**
+
+```
+server_go/
+  cmd/nce-server/              # 入口（flag/env、优雅退出）
+  internal/api/                # 资源分发（manifest/packs Range/models）+ 账号 + 同步 + CORS + 限流
+  internal/store/              # bbolt 内嵌库：users / sessions / state / changes（8 表白名单、LWW、墓碑）
+  internal/secure/             # Argon2id 密码哈希、随机令牌/ID、令牌摘要
+  Dockerfile / docker-compose.yml
+```
+
+**工具目录（仓库根，Python：清洗与数据处理；`resource_server` 仅开发小工具）**
 
 ```
 tools/
@@ -238,6 +251,7 @@ tools/
 | `/practice/shadowing/:lessonId` | 跟读练习（单句/整课） | 新增 |
 | `/words` | 生词本 / 已学词库 | 新增 |
 | `/stats` | 学习统计 | 新增 |
+| `/sync` | 账号与同步（可选开启云端托管） | **v1.2 新增** |
 | `/me` | 我的：版本、资源包入口、模型中心入口、协议、反馈、日志 | 原版我的 Tab |
 | `/downloads` | 离线资源管理：**资源地址配置、拉取 manifest、分册下载、进度、校验、导入本地 zip、已装包删除、日志** | 原版我的页下载区 + 新增 zip 导入 |
 | `/models` | 模型中心：ASR 模型列表、下载进度、校验、启用/关闭、删除 | 新增 |

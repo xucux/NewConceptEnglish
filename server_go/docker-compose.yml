@@ -1,0 +1,25 @@
+# 新概念英语 App 自托管后端（Docker Compose 参考配置）
+#
+# 准备：
+#   1) 资源目录：把打包好的 dist（含 manifest.json / packs/*.zip / models/）放到 ../tools/dist，
+#      或修改下面的 NCE_DIST_DIR / volumes 指向实际目录；
+#   2) 启动：docker compose up -d --build
+#   3) 检查：curl http://127.0.0.1:8080/health
+#   4) App「账号与同步」里填写 http://<服务器IP>:8080
+services:
+  nce-server:
+    build: .
+    image: nce-server:latest
+    container_name: nce-server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      NCE_ADDR: ":8080"
+      NCE_DATA_DIR: "/data"
+      NCE_DIST_DIR: "/dist"
+    volumes:
+      # 内嵌数据库（bbolt 单文件 nce.db）持久化目录
+      - ./data:/data
+      # 资源包与模型目录（只读挂载；不存在时资源接口返回 404，账号/同步仍可用）
+      - ../tools/dist:/dist:ro

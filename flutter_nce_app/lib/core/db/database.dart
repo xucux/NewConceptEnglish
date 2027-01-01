@@ -34,6 +34,7 @@ part 'database.g.dart';
     AsrModels,
     AiCache,
     Wordbook,
+    SyncShadow,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'nce_app'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +69,10 @@ class AppDatabase extends _$AppDatabase {
       // v3 → v4：books 增加本地封面路径（资源包 dataVersion 6 起随包附带封面）。
       if (from < 4) {
         await m.addColumn(books, books.coverPath);
+      }
+      // v4 → v5：新增同步影子表（仅本地元数据，云端同步用）。
+      if (from < 5) {
+        await m.createTable(syncShadow);
       }
     },
   );

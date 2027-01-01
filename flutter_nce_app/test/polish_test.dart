@@ -135,7 +135,13 @@ void main() {
       expect(find.text('用户协议与隐私说明'), findsOneWidget);
       expect(find.text('一、应用说明'), findsOneWidget);
       expect(find.textContaining('麦克风仅在用户主动点击'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.textContaining('不等同于专业发音评测'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.textContaining('不等同于专业发音评测'), findsOneWidget);
+      expect(find.text('四、可选的云端托管与同步'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('查看开源许可'),
         300,
@@ -179,6 +185,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('单词本'), findsOneWidget);
       expect(find.text('数据备份与恢复'), findsOneWidget);
+      expect(find.text('账号与同步'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('设置'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // 再上滑一点，避免入口被底部导航栏遮挡
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('设置'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

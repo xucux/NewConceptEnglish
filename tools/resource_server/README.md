@@ -1,4 +1,7 @@
-# resource_server — 本地资源服务（M1）
+# resource_server — 开发期本地资源小工具（M1 遗留）
+
+> ⚠️ **真正的后端已迁移到 [`../../server_go/`](../../server_go/README.md)**（Go + 内嵌数据库）：提供同协议的 `manifest.json` / `packs` Range / `models` 资源分发，并新增用户注册登录、学习数据同步与 Docker 部署。
+> 本脚本仅用于**开发/内测期**在本机快速起一个只读资源服务（无账号、无同步、无鉴权）；不要再把它当作生产/正式后端使用。
 
 纯 Python 标准库（`http.server.ThreadingHTTPServer`），无需 pip 安装；分发 `tools/dist/` 下的资源包与清单。
 
@@ -32,7 +35,7 @@ App「离线资源管理」填写的资源地址：
 
 - 仅允许访问 `dist/` 下的白名单文件：packs 下 `*.zip`、models 下文件名匹配 `[A-Za-z0-9_.-]+`，并做目录归属校验（`..` / 编码穿越返回 404）。
 - 响应带 `Accept-Ranges: bytes`、`Content-Length`、`Cache-Control: no-store`；GET/HEAD 均支持。
-- 仅用于开发/内测局域网分发，不做鉴权、不暴露公网；分享给他人优先「直接发 zip + 对方 App 导入」。
+- 仅用于开发/内测局域网分发，不做鉴权、不暴露公网；分享给他人优先「直接发 zip + 对方 App 导入」。需要账号登录、学习数据同步或 Docker 部署时请使用 `server_go/`。
 
 ## build_manifest.py
 

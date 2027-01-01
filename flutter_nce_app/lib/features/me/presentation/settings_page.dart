@@ -94,6 +94,13 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: '导出/导入练习记录、单词本与设置',
                   onTap: () => context.push('/backup'),
                 ),
+                const Divider(),
+                _SettingsTile(
+                  icon: Icons.cloud_outlined,
+                  title: '账号与同步',
+                  subtitle: '可选：开启服务端托管，注册登录后同步学习数据（默认仅本机）',
+                  onTap: () => context.push('/sync'),
+                ),
               ],
             ),
           ),
@@ -133,7 +140,7 @@ class SettingsPage extends ConsumerWidget {
                 _SettingsTile(
                   icon: Icons.description_outlined,
                   title: '用户协议与隐私说明',
-                  subtitle: '资源来源、数据本地存储、评分说明',
+                  subtitle: '资源来源、数据本地存储与可选云端托管、评分说明',
                   onTap: () => context.push('/agreement'),
                 ),
                 const Divider(),
@@ -165,7 +172,8 @@ class SettingsPage extends ConsumerWidget {
                           Text('$kAppName  $kAppVersion'),
                           const SizedBox(height: 8),
                           Text(
-                            '本地账户模式：学习记录、练习记录、单词本与录音均仅保存在本机；\n'
+                            '默认本地账户模式：学习记录、练习记录、单词本与录音均仅保存在本机；\n'
+                            '可在「设置 → 账号与同步」开启云端托管，把学习数据同步到你自己填写的服务器；\n'
                             '离线资源包、端侧 ASR 模型与单词朗读语音模型需自行下载导入，模型不随安装包分发；\n'
                             '内置开源字体：霞鹜文楷、阿里巴巴普惠体、思源黑体、思源宋体、得意黑；\n'
                             '字体与组件许可详见「开源许可」。',
@@ -190,7 +198,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              '本地账户 · 数据仅保存在本机',
+              '本地账户 · 默认仅保存在本机（可开启云端托管）',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

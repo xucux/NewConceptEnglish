@@ -1,17 +1,19 @@
-name: Flutter CI
+name: CI
 
 on:
   push:
     paths:
       - 'flutter_nce_app/**'
+      - 'server_go/**'
       - '.github/workflows/flutter-ci.yml'
   pull_request:
     paths:
       - 'flutter_nce_app/**'
+      - 'server_go/**'
       - '.github/workflows/flutter-ci.yml'
 
 jobs:
-  analyze-and-test:
+  flutter-analyze-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,3 +38,22 @@ jobs:
 
       - name: Test
         run: flutter test
+
+  go-vet-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server_go
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache-dependency-path: server_go/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...

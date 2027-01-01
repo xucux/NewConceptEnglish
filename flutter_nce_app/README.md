@@ -2,9 +2,10 @@
 
 用 Flutter 重构的新概念英语学习 App。计划文档见 [`../plan/flutter-refactor-plan.md`](../plan/flutter-refactor-plan.md)（v1.0）。
 
-## 当前状态：M0 + M1 + M2 + M3 + M4 + M5 完成（含外观/字体、离线模型、单词本、我的重构、本地备份、资源镜像、v1.1 字体/封面/离线单词朗读）
+## 当前状态：M0 + M1 + M2 + M3 + M4 + M5 完成（含外观/字体、离线模型、单词本、我的重构、本地备份、资源镜像、v1.1 字体/封面/离线单词朗读、v1.2 账号与云端同步托管）
 
-- **M0 脚手架**：Android 优先（`minSdk 24`，包名 `com.nce.english_learn`）、3 Tab（课程 / 练习 / 我的）、Riverpod 3 + go_router 18、drift SQLite（schema v3，20 张表：v2 新增对齐字段与表、v3 新增 `wordbook` 单词本表）、freezed 模型、Material 3 主题、CI。
+- **v1.2 账号与云端同步（可选托管）**：设置/我的新增「账号与同步」`/sync` 页面；填写自建后端地址（`server_go`，如 `http://192.168.1.10:8080`）→ 注册 / 登录 → 开启「开启用户信息服务端托管」后同步学习数据（默认关闭、纯本地不上传）。同步服务 `features/sync/`：`SyncService` 用本机 `sync_shadow` 影子表（表名+自然键+内容哈希）对比本机 8 张学习表（`study_progress` / `study_sessions` / `word_review` / `practice_attempts` / `wrong_questions` / `practice_sessions` / `shadowing_records` / `wordbook`）识别新增/修改/删除（墓碑），按 revision 增量 push/pull，LWW 冲突（被服务端拒绝时直接应用回传的服务端版本覆盖本地），自增 `id` 不参与同步、按稳定自然键合并且由本机重新分配，避免多设备 id 冲突；不同步设备偏好（`app_settings`）、资源包、模型、录音与下载记录。`SyncController` 管理地址校验/托管开关/注册登录退出/注销云端账号（二次确认+密码）/立即同步/自动同步（登录后、进入页面、应用回到前台且节流 60s）；令牌失效自动清除本地登录态；退出登录、切换账号、更换服务端地址自动清空影子与游标（保留本机学习数据）。协议/隐私文案更新（新增「四、可选的云端托管与同步」），设置/我的页脚注同步改写。测试新增 `sync_service_test.dart`（6 条：8 表推送与幂等、修改/删除墓碑、双设备自增 id 不冲突与删除互通、冲突回退服务端版本、分页与服务器重置归零、未知表/多余列/清空重推）、`sync_page_test.dart`（4 条页面流程）、`sync_e2e_manual_test.dart`（真实 Go 后端端到端，默认跳过，`NCE_E2E_URL` 开启）；`flutter analyze` 0 issues；Flutter 测试 **235 通过 + 1 跳过（Kokoro 手动）+ 1 跳过（端到端手动）**；已对真实 `server_go` 联调通过（注册→推送→第二设备登录拉取→注销）。
+- **M0 脚手架**：Android 优先（`minSdk 24`，包名 `com.nce.english_learn`）、3 Tab（课程 / 练习 / 我的）、Riverpod 3 + go_router 18、drift SQLite（schema v5，21 张表：v2 新增对齐字段与表、v3 新增 `wordbook` 单词本表、v4 `books.cover_path`、v5 新增 `sync_shadow` 同步影子表）、freezed 模型、Material 3 主题、CI。
 - **M1 数据与离线资源**：
   - 数据管线 `tools/data_pipeline/`：v2 → v3 资源包（补录 NCE2 L4、音频重映射、D10 断句合并 998 处、末句 endMs 兜底、manifest + 双变体 zip、36 项校验）→ 详见 `tools/README.md`。
   - 本地资源服务 `tools/resource_server/`：8000 端口，manifest / packs（Range 断点续传）/ models；实测 206/416/目录穿越 404。
@@ -87,7 +88,7 @@
 python ../tools/data_pipeline/fetch_ecdict.py                       # 首次：下载 ECDICT 词典
 python ../tools/data_pipeline/run_word_pipeline.py --provider auto  # 生成 276 课词表
 python ../tools/data_pipeline/run_pipeline.py --require-words       # 打包 zip + manifest（44 项校验）
-python ../tools/resource_server/serve.py
+python ../tools/resource_server/serve.py   # 开发期本地小工具；正式后端用 ../../server_go
 
 # 终端 B：安装 App
 flutter pub get
@@ -103,13 +104,13 @@ flutter run
 ```
 lib/
   main.dart
-  app/                       # app.dart / router.dart / app_shell.dart（3 Tab；/downloads、/lesson/:bookId/:lessonId、/settings、/settings/appearance、/settings/playback、/words、/backup）
+  app/                       # app.dart（含回到前台自动同步）/ router.dart / app_shell.dart（3 Tab；/downloads、/lesson/:bookId/:lessonId、/settings、/settings/appearance、/settings/playback、/words、/backup、/sync）
   core/
     constants.dart           # 应用名、默认 manifest 地址、prefs key（版本 0.2.0）
     network/                 # resource_url_config.dart（资源地址与 GitHub 镜像预设/自定义前缀，持久化）
     audio/                   # audio_engine.dart（抽象 + 状态枚举）、just_audio_engine.dart
     tts/                     # word_tts.dart（WordTts / FlutterWordTts / OfflineFirstWordTts + wordTtsProvider）、word_tts_engine.dart（合成编排/缓存/WAV）、kokoro_synth.dart（后台 Isolate + sherpa-onnx OfflineTts）、just_audio_tts_player.dart
-    db/                      # drift：tables.dart（20 表，schema v4：wordbook + books.cover_path）、database.dart、db_provider.dart
+    db/                      # drift：tables.dart（21 表，schema v5：wordbook + books.cover_path + sync_shadow）、database.dart、db_provider.dart
     storage/                 # pack_models / zip_safety / resource_storage / pack_installer / hash_util / pack_exceptions / storage_providers
     theme/                   # app_theme.dart（默认/薄荷/书卷 + 明暗 + 字体）、app_appearance.dart（外观偏好与持久化）
   assets/
@@ -128,6 +129,7 @@ lib/
     me/                      # 我的（本地账户头像/昵称、一级菜单：/words、/stats、/backup、/settings）；设置（金刚区 + 二级菜单、/settings/appearance、/settings/playback、检查更新、开源许可、关于）
     words/                   # 单词本：domain（WordbookEntry）/ data（WordbookRepository）/ application / presentation（/words 搜索/朗读/移出）
     backup/                  # 本地备份与恢复：data（BackupService JSON 导入导出）/ presentation（/backup）
+    sync/                    # 账号与云端同步：domain（SyncChange/PushResult/PullResponse/8 表自然键定义）、data（SyncApi/HttpSyncApi、SyncService）、application（SyncController + providers）、presentation（/sync）
     practice/
       domain/                # practice_question（7 题型 + JSON） / practice_source / practice_session / sm2 / practice_grader / practice_generator / practice_stats
       data/                  # practice_repository（DriftPracticeRepository：课源/词池/到期词/attempts/word_review/错题/会话/app_settings/统计）
@@ -146,6 +148,10 @@ test/
   appearance_test.dart           # 外观与字体：三套主题/明暗/字体构建、持久化、外观设置页切换
   wordbook_test.dart             # 单词本：领域模型、SQLite 仓库、页面搜索/空态
   backup_test.dart               # 备份导出/导入往返（单词本+设置）、非法文件拒绝、备份页渲染
+  support/fake_sync_api.dart     # 测试用内存假服务端（注册/登录/注销/LWW 推送/拉取）
+  sync_service_test.dart         # 同步服务 6 条：推送幂等/修改与墓碑/双设备 id 不冲突/冲突回退/分页与重置/未知表与清空重推
+  sync_page_test.dart            # 账号与同步页 4 条：初始状态与地址校验/注册自动同步与退出/登录失败与注销账号/服务端不可达
+  sync_e2e_manual_test.dart      # 真实 Go 后端端到端烟测（默认跳过；NCE_E2E_URL 开启）
   resource_url_config_test.dart  # GitHub 镜像重写、预设/自定义前缀、持久化与无偏好存储降级
   local_profile_test.dart        # 本地账户昵称读写与我的页编辑
   playback_timeline_test.dart    # 二分定位边界 / 英音缩放 / 异常数据兜底
@@ -167,7 +173,7 @@ test/
 flutter pub get
 dart run build_runner build      # 生成 drift / freezed / json_serializable 代码
 flutter analyze                  # 0 issues
-flutter test                     # 210 条
+flutter test                     # 235 条（另 2 条手动/端到端默认跳过）
 flutter build apk --debug        # 产出 build/app/outputs/flutter-apk/app-debug.apk
 flutter build apk --release      # 发布回归（通用包）
 flutter build apk --release --split-per-abi  # 按 ABI 分包，降低单包体积（arm64 约 60MB，含字体）

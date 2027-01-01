@@ -15,6 +15,7 @@ import '../features/me/presentation/feedback_page.dart';
 import '../features/me/presentation/me_page.dart';
 import '../features/me/presentation/settings_page.dart';
 import '../features/models/presentation/models_page.dart';
+import '../features/sync/presentation/sync_page.dart';
 import '../features/shadowing/presentation/shadowing_page.dart';
 import '../features/words/presentation/wordbook_page.dart';
 import '../features/practice/presentation/practice_page.dart';
@@ -138,6 +139,13 @@ GoRouter createAppRouter({String initialLocation = '/books'}) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (BuildContext context, GoRouterState state) =>
             const BackupPage(),
+      ),
+      // 账号与云端同步（可选：开启服务端托管后同步学习数据）
+      GoRoute(
+        path: '/sync',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SyncPage(),
       ),
       // M4 练习中心子页面（全屏）：复习队列 / 错题本 / 答题页 / 结果页 / 学习统计
       GoRoute(

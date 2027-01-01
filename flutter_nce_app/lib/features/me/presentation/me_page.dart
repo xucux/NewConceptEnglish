@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../sync/application/sync_controller.dart';
 import '../application/local_profile.dart';
 
 /// 我的 Tab：本地账户（SVG 头像 + 昵称）+ 一级菜单（单词本 / 学习统计 / 数据备份与恢复 / 设置）。
@@ -13,6 +14,10 @@ class MePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final LocalProfile profile = ref.watch(localProfileProvider);
+    final SyncState? sync = ref.watch(syncControllerProvider).value;
+    final String accountBadge = (sync != null && sync.loggedIn && sync.enabled)
+        ? '云端托管 · ${sync.username}'
+        : '本地账户 · 数据仅保存在本机';
 
     return Scaffold(
       body: SafeArea(
@@ -28,6 +33,7 @@ class MePage extends ConsumerWidget {
             const SizedBox(height: 16),
             _ProfileCard(
               profile: profile,
+              badge: accountBadge,
               onEdit: () => _editNickname(context, ref, profile.nickname),
             ),
             const SizedBox(height: 16),
@@ -56,6 +62,13 @@ class MePage extends ConsumerWidget {
                   ),
                   Divider(),
                   _EntryTile(
+                    icon: Icons.cloud_outlined,
+                    title: '账号与同步',
+                    subtitle: '可选：开启服务端托管，跨设备同步学习数据',
+                    route: '/sync',
+                  ),
+                  Divider(),
+                  _EntryTile(
                     icon: Icons.settings_outlined,
                     title: '设置',
                     subtitle: '外观字体、播放、离线资源与模型、意见反馈、检查更新',
@@ -66,7 +79,7 @@ class MePage extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              '学习记录、录音与反馈均仅保存在本机；模型不随安装包分发。',
+              '学习记录、录音与反馈默认仅保存在本机；开启「账号与同步」后可同步到自建服务器。模型不随安装包分发。',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -143,9 +156,14 @@ class _NicknameDialogState extends State<_NicknameDialog> {
 }
 
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.profile, required this.onEdit});
+  const _ProfileCard({
+    required this.profile,
+    required this.badge,
+    required this.onEdit,
+  });
 
   final LocalProfile profile;
+  final String badge;
   final VoidCallback onEdit;
 
   @override
@@ -218,7 +236,7 @@ class _ProfileCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '本地账户 · 数据仅保存在本机',
+                      badge,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onPrimaryContainer,
                         fontWeight: FontWeight.w600,

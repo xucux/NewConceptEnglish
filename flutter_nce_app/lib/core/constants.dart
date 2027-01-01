@@ -25,3 +25,11 @@ const String kPrefGithubMirrorCustom = 'resource.githubMirrorCustom';
 
 /// 端侧 TTS（word_tts 角色）模型配置在 app_settings 中的键前缀（安装模型时由模型中心写入）。
 const String kModelTtsSpecPrefix = 'model.ttsSpec.';
+
+/// 云端同步偏好（「账号与同步」页写入；默认关闭，开启后才会上传）。
+const String kPrefSyncEnabled = 'sync.enabled';
+const String kPrefSyncServerUrl = 'sync.serverUrl';
+const String kPrefSyncToken = 'sync.token';
+const String kPrefSyncUsername = 'sync.username';
+const String kPrefSyncLastRev = 'sync.lastRev';
+const String kPrefSyncLastSyncAtMs = 'sync.lastSyncAtMs';

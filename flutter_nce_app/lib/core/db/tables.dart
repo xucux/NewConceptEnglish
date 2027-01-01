@@ -292,3 +292,18 @@ class AiCache extends Table {
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{key};
 }
+
+
+/// 同步影子表：记录上次同步时每个表格行的内容哈希，用于检测本地新增/修改/删除。
+/// 仅保存 rowKey 与 payload 的 sha256；不含任何业务数据，退出登录/切换账号时清空。
+class SyncShadow extends Table {
+  @override
+  String get tableName => 'sync_shadow';
+
+  TextColumn get tableNameCol => text().named('table_name')();
+  TextColumn get rowKey => text().named('row_key')();
+  TextColumn get hash => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{tableNameCol, rowKey};
+}

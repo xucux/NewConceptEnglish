@@ -1,11 +1,14 @@
-# tools/ — 数据管线（含 M3 词表清洗）、本地资源服务与发布产物
+# tools/ — Python 工具：数据清洗与数据处理（含开发期本地资源小工具与发布产物）
+
+> **真正的后端在 [`../server_go/`](../server_go/README.md)**（Go + 内嵌数据库：资源分发 / 用户注册登录 / 学习数据同步 / Docker 部署）。
+> 本目录的 `resource_server/` 仅保留为**开发期本地小工具**（快速起局域网资源服务 / 重建 manifest），不承担账号与同步，公网/长期部署请用 `server_go`。
 
 ```
 tools/
   data_pipeline/      v2 离线资源 → v3 资源包 + M3 词表清洗（候选抽取 / ECDICT / DeepSeek / 打包 / 校验）
   alignment/          M5 构建期强制对齐（ffmpeg + VAD + sherpa-onnx Zipformer；美/英音独立对齐）+ golden set
   models/             端侧模型打包脚本（ASR：realtime_align / shadowing_score；TTS：word_tts；dist/models/*.zip + models/manifest.json）
-  resource_server/    本地 HTTP 资源服务（stdlib，Range 断点续传）+ manifest 重建
+  resource_server/    开发期本地资源小工具（stdlib，Range 断点续传）+ manifest 重建（正式后端见 ../server_go）
   dist/               构建产物：manifest.json、packs/*.zip、models/*、words/*、reports/*.json（构建生成，可重跑）
   .cache/             ECDICT 词典 / 对齐与模型缓存（ecdict.csv 约 66MB、alignment/、models/；不入库）
   .env.example        DeepSeek 配置模板（复制为 tools/.env 并填写 Key；.env 不入库）
@@ -24,7 +27,8 @@ python tools/alignment/run_alignment.py --workers 6          # 产物 tools/alig
 python tools/data_pipeline/run_pipeline.py --require-words --require-alignment --keep-staging  # 64 项校验
 python tools/models/build_models.py                          # dist/models/*.zip + manifest（ASR 约 69/70MB + Kokoro TTS 约 174MB）
 
-# 2) 启动本地资源服务（默认 0.0.0.0:8000，打印局域网地址；同时分发 /models/manifest.json 与模型 zip）
+# 2) 启动本地资源小工具（开发期用；默认 0.0.0.0:8000，打印局域网地址；同时分发 /models/manifest.json 与模型 zip）
+#    长期/公网部署请改用：cd server_go && go run ./cmd/nce-server -dist ../tools/dist
 python tools/resource_server/serve.py
 
 # 3) App「我的 → 离线资源管理」里填写终端打印的地址，如 http://192.168.x.x:8000/manifest.json

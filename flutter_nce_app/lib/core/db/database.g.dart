@@ -9817,6 +9817,276 @@ class WordbookCompanion extends UpdateCompanion<WordbookData> {
   }
 }
 
+class $SyncShadowTable extends SyncShadow
+    with TableInfo<$SyncShadowTable, SyncShadowData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncShadowTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tableNameColMeta = const VerificationMeta(
+    'tableNameCol',
+  );
+  @override
+  late final GeneratedColumn<String> tableNameCol = GeneratedColumn<String>(
+    'table_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rowKeyMeta = const VerificationMeta('rowKey');
+  @override
+  late final GeneratedColumn<String> rowKey = GeneratedColumn<String>(
+    'row_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [tableNameCol, rowKey, hash];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_shadow';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncShadowData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('table_name')) {
+      context.handle(
+        _tableNameColMeta,
+        tableNameCol.isAcceptableOrUnknown(
+          data['table_name']!,
+          _tableNameColMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tableNameColMeta);
+    }
+    if (data.containsKey('row_key')) {
+      context.handle(
+        _rowKeyMeta,
+        rowKey.isAcceptableOrUnknown(data['row_key']!, _rowKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rowKeyMeta);
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tableNameCol, rowKey};
+  @override
+  SyncShadowData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncShadowData(
+      tableNameCol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}table_name'],
+      )!,
+      rowKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}row_key'],
+      )!,
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncShadowTable createAlias(String alias) {
+    return $SyncShadowTable(attachedDatabase, alias);
+  }
+}
+
+class SyncShadowData extends DataClass implements Insertable<SyncShadowData> {
+  final String tableNameCol;
+  final String rowKey;
+  final String hash;
+  const SyncShadowData({
+    required this.tableNameCol,
+    required this.rowKey,
+    required this.hash,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['table_name'] = Variable<String>(tableNameCol);
+    map['row_key'] = Variable<String>(rowKey);
+    map['hash'] = Variable<String>(hash);
+    return map;
+  }
+
+  SyncShadowCompanion toCompanion(bool nullToAbsent) {
+    return SyncShadowCompanion(
+      tableNameCol: Value(tableNameCol),
+      rowKey: Value(rowKey),
+      hash: Value(hash),
+    );
+  }
+
+  factory SyncShadowData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncShadowData(
+      tableNameCol: serializer.fromJson<String>(json['tableNameCol']),
+      rowKey: serializer.fromJson<String>(json['rowKey']),
+      hash: serializer.fromJson<String>(json['hash']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tableNameCol': serializer.toJson<String>(tableNameCol),
+      'rowKey': serializer.toJson<String>(rowKey),
+      'hash': serializer.toJson<String>(hash),
+    };
+  }
+
+  SyncShadowData copyWith({
+    String? tableNameCol,
+    String? rowKey,
+    String? hash,
+  }) => SyncShadowData(
+    tableNameCol: tableNameCol ?? this.tableNameCol,
+    rowKey: rowKey ?? this.rowKey,
+    hash: hash ?? this.hash,
+  );
+  SyncShadowData copyWithCompanion(SyncShadowCompanion data) {
+    return SyncShadowData(
+      tableNameCol: data.tableNameCol.present
+          ? data.tableNameCol.value
+          : this.tableNameCol,
+      rowKey: data.rowKey.present ? data.rowKey.value : this.rowKey,
+      hash: data.hash.present ? data.hash.value : this.hash,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncShadowData(')
+          ..write('tableNameCol: $tableNameCol, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('hash: $hash')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tableNameCol, rowKey, hash);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncShadowData &&
+          other.tableNameCol == this.tableNameCol &&
+          other.rowKey == this.rowKey &&
+          other.hash == this.hash);
+}
+
+class SyncShadowCompanion extends UpdateCompanion<SyncShadowData> {
+  final Value<String> tableNameCol;
+  final Value<String> rowKey;
+  final Value<String> hash;
+  final Value<int> rowid;
+  const SyncShadowCompanion({
+    this.tableNameCol = const Value.absent(),
+    this.rowKey = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncShadowCompanion.insert({
+    required String tableNameCol,
+    required String rowKey,
+    required String hash,
+    this.rowid = const Value.absent(),
+  }) : tableNameCol = Value(tableNameCol),
+       rowKey = Value(rowKey),
+       hash = Value(hash);
+  static Insertable<SyncShadowData> custom({
+    Expression<String>? tableNameCol,
+    Expression<String>? rowKey,
+    Expression<String>? hash,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tableNameCol != null) 'table_name': tableNameCol,
+      if (rowKey != null) 'row_key': rowKey,
+      if (hash != null) 'hash': hash,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncShadowCompanion copyWith({
+    Value<String>? tableNameCol,
+    Value<String>? rowKey,
+    Value<String>? hash,
+    Value<int>? rowid,
+  }) {
+    return SyncShadowCompanion(
+      tableNameCol: tableNameCol ?? this.tableNameCol,
+      rowKey: rowKey ?? this.rowKey,
+      hash: hash ?? this.hash,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tableNameCol.present) {
+      map['table_name'] = Variable<String>(tableNameCol.value);
+    }
+    if (rowKey.present) {
+      map['row_key'] = Variable<String>(rowKey.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncShadowCompanion(')
+          ..write('tableNameCol: $tableNameCol, ')
+          ..write('rowKey: $rowKey, ')
+          ..write('hash: $hash, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9849,6 +10119,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AsrModelsTable asrModels = $AsrModelsTable(this);
   late final $AiCacheTable aiCache = $AiCacheTable(this);
   late final $WordbookTable wordbook = $WordbookTable(this);
+  late final $SyncShadowTable syncShadow = $SyncShadowTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9874,6 +10145,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     asrModels,
     aiCache,
     wordbook,
+    syncShadow,
   ];
 }
 
@@ -15067,6 +15339,179 @@ typedef $$WordbookTableProcessedTableManager =
       WordbookData,
       PrefetchHooks Function()
     >;
+typedef $$SyncShadowTableCreateCompanionBuilder =
+    SyncShadowCompanion Function({
+      required String tableNameCol,
+      required String rowKey,
+      required String hash,
+      Value<int> rowid,
+    });
+typedef $$SyncShadowTableUpdateCompanionBuilder =
+    SyncShadowCompanion Function({
+      Value<String> tableNameCol,
+      Value<String> rowKey,
+      Value<String> hash,
+      Value<int> rowid,
+    });
+
+class $$SyncShadowTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncShadowTable> {
+  $$SyncShadowTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tableNameCol => $composableBuilder(
+    column: $table.tableNameCol,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rowKey => $composableBuilder(
+    column: $table.rowKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncShadowTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncShadowTable> {
+  $$SyncShadowTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tableNameCol => $composableBuilder(
+    column: $table.tableNameCol,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rowKey => $composableBuilder(
+    column: $table.rowKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncShadowTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncShadowTable> {
+  $$SyncShadowTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tableNameCol => $composableBuilder(
+    column: $table.tableNameCol,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rowKey =>
+      $composableBuilder(column: $table.rowKey, builder: (column) => column);
+
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+}
+
+class $$SyncShadowTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncShadowTable,
+          SyncShadowData,
+          $$SyncShadowTableFilterComposer,
+          $$SyncShadowTableOrderingComposer,
+          $$SyncShadowTableAnnotationComposer,
+          $$SyncShadowTableCreateCompanionBuilder,
+          $$SyncShadowTableUpdateCompanionBuilder,
+          (
+            SyncShadowData,
+            BaseReferences<_$AppDatabase, $SyncShadowTable, SyncShadowData>,
+          ),
+          SyncShadowData,
+          PrefetchHooks Function()
+        > {
+  $$SyncShadowTableTableManager(_$AppDatabase db, $SyncShadowTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncShadowTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncShadowTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncShadowTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tableNameCol = const Value.absent(),
+                Value<String> rowKey = const Value.absent(),
+                Value<String> hash = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncShadowCompanion(
+                tableNameCol: tableNameCol,
+                rowKey: rowKey,
+                hash: hash,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tableNameCol,
+                required String rowKey,
+                required String hash,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncShadowCompanion.insert(
+                tableNameCol: tableNameCol,
+                rowKey: rowKey,
+                hash: hash,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncShadowTable, SyncShadowData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncShadowTable,
+                    SyncShadowData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncShadowTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncShadowTable,
+      SyncShadowData,
+      $$SyncShadowTableFilterComposer,
+      $$SyncShadowTableOrderingComposer,
+      $$SyncShadowTableAnnotationComposer,
+      $$SyncShadowTableCreateCompanionBuilder,
+      $$SyncShadowTableUpdateCompanionBuilder,
+      (
+        SyncShadowData,
+        BaseReferences<_$AppDatabase, $SyncShadowTable, SyncShadowData>,
+      ),
+      SyncShadowData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15111,4 +15556,6 @@ class $AppDatabaseManager {
       $$AiCacheTableTableManager(_db, _db.aiCache);
   $$WordbookTableTableManager get wordbook =>
       $$WordbookTableTableManager(_db, _db.wordbook);
+  $$SyncShadowTableTableManager get syncShadow =>
+      $$SyncShadowTableTableManager(_db, _db.syncShadow);
 }
