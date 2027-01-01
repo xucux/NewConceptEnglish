@@ -2,7 +2,7 @@
 library;
 
 const String kAppName = '新概念英语学习';
-const String kAppVersion = '0.3.1';
+const String kAppVersion = '0.3.2';
 
 /// 资源清单默认地址：GitHub 仓库 raw 直链（默认发布通道，公开仓库匿名可下）。
 /// 由 tools/publish_resources.py 发布到 resources-v* Release 后，
