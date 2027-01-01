@@ -36,3 +36,4 @@ flutter_nce_app/dist-apk/
 .DS_Store
 Thumbs.db
 .vscode/
+/server_go/data/

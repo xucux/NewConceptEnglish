@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/db/db_provider.dart';
+import '../../../core/network/resource_source.dart';
 import '../../../core/network/resource_url_config.dart';
 import '../../../core/storage/hash_util.dart';
 import '../../../core/storage/pack_exceptions.dart';
@@ -46,14 +47,36 @@ class DownloadsController extends AsyncNotifier<DownloadsState> {
   @override
   Future<DownloadsState> build() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String url = prefs.getString(kPrefManifestUrl) ?? kDefaultManifestUrl;
+    final ResourceSource source = readResourceSource(prefs);
     List<InstalledPackInfo> installed = const <InstalledPackInfo>[];
     try {
       installed = await _loadInstalled();
     } catch (_) {
       installed = const <InstalledPackInfo>[];
     }
-    return DownloadsState(manifestUrl: url, installed: installed);
+    // 跟随同步服务端时，进入页面即自动从服务端拉取清单，避免仍展示内置默认地址的数据。
+    PackManifest? manifest;
+    String? manifestError;
+    if (source.usingSyncServer) {
+      try {
+        manifest = await ref
+            .read(resourceApiProvider)
+            .fetchManifest(source.effectiveManifestUrl);
+      } catch (e) {
+        manifestError = _friendlyError(e, mode: source.mode);
+      }
+    } else if (source.missingSyncServerUrl) {
+      manifestError = '尚未填写服务端地址，请先到「设置 → 账号与同步」填写并保存';
+    }
+    return DownloadsState(
+      manifestUrl: source.effectiveManifestUrl,
+      sourceMode: source.mode,
+      syncServerUrl: source.syncServerUrl,
+      customManifestUrl: source.customManifestUrl,
+      manifest: manifest,
+      manifestError: manifestError,
+      installed: installed,
+    );
   }
 
   DownloadsState get _state => state.value ?? const DownloadsState();
@@ -114,9 +137,12 @@ class DownloadsController extends AsyncNotifier<DownloadsState> {
     }
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(kPrefManifestUrl, url);
+    await prefs.setString(kPrefResourceSourceMode, ResourceSourceMode.custom.key);
     _setState(
       _state.copyWith(
         manifestUrl: url,
+        sourceMode: ResourceSourceMode.custom,
+        customManifestUrl: url,
         manifestError: null,
         message: '资源地址已保存',
       ),
@@ -126,6 +152,34 @@ class DownloadsController extends AsyncNotifier<DownloadsState> {
 
   Future<void> resetManifestUrl() async {
     await saveManifestUrl(kDefaultManifestUrl);
+  }
+
+  /// 切换资源来源：跟随同步服务端 / 自定义清单地址。
+  /// 切换到同步服务端时立即拉取，避免展示旧来源的清单。
+  Future<void> setSourceMode(ResourceSourceMode mode) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(kPrefResourceSourceMode, mode.key);
+    final ResourceSource source = readResourceSource(prefs);
+    _setState(
+      _state.copyWith(
+        manifestUrl: source.effectiveManifestUrl,
+        sourceMode: source.mode,
+        syncServerUrl: source.syncServerUrl,
+        customManifestUrl: source.customManifestUrl,
+        manifest: null,
+        manifestError: null,
+        message: null,
+      ),
+    );
+    if (source.usingSyncServer) {
+      await fetchManifest();
+    } else if (source.missingSyncServerUrl) {
+      _setState(
+        _state.copyWith(
+          manifestError: '尚未填写服务端地址，请先到「设置 → 账号与同步」填写并保存',
+        ),
+      );
+    }
   }
 
   /// 保存地址并立即拉取资源列表（地址非法时不发请求）。
@@ -486,7 +540,7 @@ class DownloadsController extends AsyncNotifier<DownloadsState> {
   // 工具
   // -------------------------------------------------------------------------
 
-  String _friendlyError(Object error) {
+  String _friendlyError(Object error, {ResourceSourceMode? mode}) {
     if (error is PackException) return error.message;
     if (error is DioException) {
       switch (error.type) {
@@ -496,7 +550,13 @@ class DownloadsController extends AsyncNotifier<DownloadsState> {
         case DioExceptionType.connectionError:
           return '无法连接资源服务，请确认地址正确、手机与电脑同一 Wi-Fi 且服务已启动';
         case DioExceptionType.badResponse:
-          return '资源服务返回异常状态码：${error.response?.statusCode}';
+          final int? code = error.response?.statusCode;
+          if (code == 404) {
+            return (mode ?? _state.sourceMode) == ResourceSourceMode.syncServer
+                ? '服务端未找到 manifest.json（404）：请确认已挂载资源目录，或改用自定义地址 / GitHub 默认'
+                : '资源地址未找到 manifest.json（404）：请检查地址是否指向资源清单文件';
+          }
+          return '资源服务返回异常状态码：$code';
         default:
           return '网络请求失败：${error.message ?? error.type.name}';
       }

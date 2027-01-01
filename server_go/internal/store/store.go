@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 
 	bolt "go.etcd.io/bbolt"
 	"nce/server/internal/secure"
@@ -34,6 +35,7 @@ const (
 	maxUsernameLen          = 32
 	minPasswordLen          = 6
 	maxPasswordLen          = 128
+	maxNicknameLen          = 32
 	userRevisionStart int64 = 0
 )
 
@@ -43,6 +45,7 @@ var (
 	ErrInvalidPassword    = errors.New("用户名或密码错误")
 	ErrInvalidUsername    = errors.New("用户名需为 3-32 位字母、数字或下划线")
 	ErrInvalidPasswordFmt = errors.New("密码长度需为 6-128 位")
+	ErrInvalidNickname    = errors.New("昵称需为 1-32 个字符，且不能包含控制字符")
 	ErrInvalidToken       = errors.New("未登录或登录已过期")
 	ErrInvalidChange      = errors.New("同步数据不合法")
 	ErrInvalidTable       = errors.New("不支持的同步表")
@@ -55,28 +58,67 @@ var (
 	bucketUsers    = []byte("users")    // usernameLower -> User JSON
 	bucketUserIDs  = []byte("user_ids") // userID -> usernameLower
 	bucketSessions = []byte("sessions") // tokenHashHex -> Session JSON
+	bucketAvatars  = []byte("avatars")  // userID -> Avatar JSON
 	bucketMeta     = []byte("meta")     // 统计信息等
 )
 
 // User 内部存储结构（含密码哈希，不直接序列化给客户端）。
 type User struct {
-	ID           string `json:"id"`
-	Username     string `json:"username"`
-	PasswordHash string `json:"passwordHash"`
-	CreatedAtMs  int64  `json:"createdAtMs"`
-	NextRev      int64  `json:"nextRev"`
+	ID            string `json:"id"`
+	Username      string `json:"username"`
+	Nickname      string `json:"nickname"`
+	PasswordHash  string `json:"passwordHash"`
+	AvatarVersion int64  `json:"avatarVersion"`
+	CreatedAtMs   int64  `json:"createdAtMs"`
+	NextRev       int64  `json:"nextRev"`
 }
 
 // PublicUser 可返回给客户端的字段。
+// AvatarVersion 为 0 表示未设置头像；> 0 时客户端请求 /api/v1/me/avatar?v=<version>。
 type PublicUser struct {
-	ID          string `json:"id"`
-	Username    string `json:"username"`
-	CreatedAtMs int64  `json:"createdAtMs"`
-	SyncRev     int64  `json:"syncRev"`
+	ID            string `json:"id"`
+	Username      string `json:"username"`
+	Nickname      string `json:"nickname"`
+	AvatarVersion int64  `json:"avatarVersion"`
+	CreatedAtMs   int64  `json:"createdAtMs"`
+	SyncRev       int64  `json:"syncRev"`
 }
 
 func (u User) Public() PublicUser {
-	return PublicUser{ID: u.ID, Username: u.Username, CreatedAtMs: u.CreatedAtMs, SyncRev: u.NextRev}
+	return PublicUser{
+		ID:            u.ID,
+		Username:      u.Username,
+		Nickname:      u.Nickname,
+		AvatarVersion: u.AvatarVersion,
+		CreatedAtMs:   u.CreatedAtMs,
+		SyncRev:       u.NextRev,
+	}
+}
+
+// Avatar 用户头像二进制内容（JSON 里 []byte 自动 base64 编码，与 bbolt 单文件方案一致）。
+type Avatar struct {
+	ContentType string `json:"contentType"`
+	Data        []byte `json:"data"`
+	UpdatedAtMs int64  `json:"updatedAtMs"`
+}
+
+// NormalizeNickname 规整昵称：去首尾空白，校验长度与控制字符；空值返回空串（调用方决定默认值）。
+func NormalizeNickname(raw string) (string, error) {
+	name := strings.TrimSpace(raw)
+	if name == "" {
+		return "", ErrInvalidNickname
+	}
+	n := 0
+	for _, r := range name {
+		if unicode.IsControl(r) {
+			return "", ErrInvalidNickname
+		}
+		n++
+		if n > maxNicknameLen {
+			return "", ErrInvalidNickname
+		}
+	}
+	return name, nil
 }
 
 // Session 登录会话（只存令牌摘要）。
@@ -122,7 +164,7 @@ func Open(path string) (*Store, error) {
 	}
 	s := &Store{db: db, now: time.Now}
 	if err := db.Update(func(tx *bolt.Tx) error {
-		for _, b := range [][]byte{bucketUsers, bucketUserIDs, bucketSessions, bucketMeta} {
+		for _, b := range [][]byte{bucketUsers, bucketUserIDs, bucketSessions, bucketAvatars, bucketMeta} {
 			if _, err := tx.CreateBucketIfNotExists(b); err != nil {
 				return err
 			}
@@ -161,7 +203,8 @@ func stateKey(table, key string) []byte {
 	return []byte(table + "\x00" + key)
 }
 
-func syncRevisionKey() []byte { return []byte("sync_rev") }
+func syncRevisionKey() []byte    { return []byte("sync_rev") }
+func avatarVersionKey() []byte   { return []byte("avatar_ver") }
 
 // GlobalSyncRev 返回全局同步修订号（所有用户共享单调递增空间，便于客户端/运维对账）。
 func (s *Store) GlobalSyncRev() (int64, error) {
@@ -190,13 +233,22 @@ func nextGlobalRev(tx *bolt.Tx) (int64, error) {
 
 // ------------------------------- 用户与会话 -------------------------------
 
-// Register 注册新用户并创建空的同步空间。
-func (s *Store) Register(username, password string) (User, error) {
+// Register 注册新用户并创建空的同步空间。nickname 为空时默认使用用户名。
+func (s *Store) Register(username, password, nickname string) (User, error) {
 	if !usernameRe.MatchString(username) {
 		return User{}, ErrInvalidUsername
 	}
 	if n := len([]rune(password)); n < minPasswordLen || n > maxPasswordLen {
 		return User{}, ErrInvalidPasswordFmt
+	}
+	if strings.TrimSpace(nickname) == "" {
+		nickname = username
+	} else {
+		var err error
+		nickname, err = NormalizeNickname(nickname)
+		if err != nil {
+			return User{}, err
+		}
 	}
 	hash, err := secure.HashPassword(password)
 	if err != nil {
@@ -206,7 +258,10 @@ func (s *Store) Register(username, password string) (User, error) {
 	if err != nil {
 		return User{}, err
 	}
-	user := User{ID: id, Username: username, PasswordHash: hash, CreatedAtMs: s.NowMs(), NextRev: userRevisionStart}
+	user := User{
+		ID: id, Username: username, Nickname: nickname,
+		PasswordHash: hash, CreatedAtMs: s.NowMs(), NextRev: userRevisionStart,
+	}
 	key := strings.ToLower(username)
 	err = s.db.Update(func(tx *bolt.Tx) error {
 		users := tx.Bucket(bucketUsers)
@@ -351,6 +406,82 @@ func (s *Store) GetUser(userID string) (User, error) {
 	return u, err
 }
 
+func nextAvatarVersion(tx *bolt.Tx) (int64, error) {
+	b := tx.Bucket(bucketMeta)
+	v := int64(0)
+	if raw := b.Get(avatarVersionKey()); len(raw) == 8 {
+		v = decodeRev(raw)
+	}
+	v++
+	if err := b.Put(avatarVersionKey(), encodeRev(v)); err != nil {
+		return 0, err
+	}
+	return v, nil
+}
+
+// UpdateProfile 原子更新昵称与/或头像。
+// nickname == nil 表示不变；avatar == nil 表示不变，avatar.Data 为空表示清除头像。
+func (s *Store) UpdateProfile(userID string, nickname *string, avatar *Avatar) (User, error) {
+	var out User
+	err := s.db.Update(func(tx *bolt.Tx) error {
+		u, err := userFromTx(tx, userID)
+		if err != nil {
+			return err
+		}
+		if nickname != nil {
+			name, err := NormalizeNickname(*nickname)
+			if err != nil {
+				return err
+			}
+			u.Nickname = name
+		}
+		if avatar != nil {
+			if len(avatar.Data) == 0 {
+				u.AvatarVersion = 0
+				if err := tx.Bucket(bucketAvatars).Delete([]byte(userID)); err != nil {
+					return err
+				}
+			} else {
+				v, err := nextAvatarVersion(tx)
+				if err != nil {
+					return err
+				}
+				raw, err := json.Marshal(Avatar{
+					ContentType: avatar.ContentType,
+					Data:        avatar.Data,
+					UpdatedAtMs: s.NowMs(),
+				})
+				if err != nil {
+					return err
+				}
+				if err := tx.Bucket(bucketAvatars).Put([]byte(userID), raw); err != nil {
+					return err
+				}
+				u.AvatarVersion = v
+			}
+		}
+		if err := putUser(tx, u); err != nil {
+			return err
+		}
+		out = u
+		return nil
+	})
+	return out, err
+}
+
+// Avatar 读取用户头像；未设置时返回 ErrNotFound。
+func (s *Store) Avatar(userID string) (Avatar, error) {
+	var av Avatar
+	err := s.db.View(func(tx *bolt.Tx) error {
+		raw := tx.Bucket(bucketAvatars).Get([]byte(userID))
+		if raw == nil {
+			return ErrNotFound
+		}
+		return json.Unmarshal(raw, &av)
+	})
+	return av, err
+}
+
 // DeleteUser 校验密码后注销账号并清除其会话与全部同步数据。
 func (s *Store) DeleteUser(userID, password string) error {
 	u, err := s.GetUser(userID)
@@ -380,6 +511,9 @@ func (s *Store) DeleteUser(userID, password string) error {
 			if err := sessions.Delete(k); err != nil {
 				return err
 			}
+		}
+		if err := tx.Bucket(bucketAvatars).Delete([]byte(u.ID)); err != nil {
+			return err
 		}
 		for _, b := range [][]byte{stateBucket(u.ID), changesBucket(u.ID)} {
 			if tx.Bucket(b) != nil {

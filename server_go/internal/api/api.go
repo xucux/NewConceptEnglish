@@ -2,7 +2,9 @@
 package api
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -24,7 +26,12 @@ const (
 	ServiceVersion = "1.0.0"
 	maxPushChanges = 500
 	maxBodyBytes   = 16 << 20 // 16MB 请求体上限
+	maxAvatarBytes = 512 << 10 // 头像解码后上限 512KB
+	maxAvatarB64   = 700 << 10 // base64 字符串长度上限（提前拒绝超大请求）
 )
+
+var errAvatarFormat = errors.New("头像格式不正确，仅支持 JPEG/PNG/WebP/GIF 的 data URL")
+var errAvatarTooLarge = errors.New("头像图片不能超过 512KB")
 
 var safeNameRe = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
 
@@ -66,6 +73,8 @@ func NewHandler(cfg Config) http.Handler {
 	mux.HandleFunc("POST /api/v1/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /api/v1/auth/logout", s.withAuth(s.handleLogout))
 	mux.HandleFunc("GET /api/v1/me", s.withAuth(s.handleMe))
+	mux.HandleFunc("PATCH /api/v1/me", s.withAuth(s.handleUpdateProfile))
+	mux.HandleFunc("GET /api/v1/me/avatar", s.withAuth(s.handleAvatar))
 	mux.HandleFunc("DELETE /api/v1/me", s.withAuth(s.handleDeleteMe))
 	// 同步
 	mux.HandleFunc("POST /api/v1/sync/push", s.withAuth(s.handlePush))
@@ -78,7 +87,7 @@ func withCORS(next http.Handler) http.Handler {
 		h := w.Header()
 		h.Set("Access-Control-Allow-Origin", "*")
 		h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
-		h.Set("Access-Control-Allow-Methods", "GET, HEAD, POST, DELETE, OPTIONS")
+		h.Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PATCH, PUT, DELETE, OPTIONS")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -179,6 +188,8 @@ func (s *server) handleInfo(w http.ResponseWriter, r *http.Request) {
 			"login":          "POST /api/v1/auth/login",
 			"logout":         "POST /api/v1/auth/logout",
 			"me":             "GET /api/v1/me",
+			"profileUpdate":  "PATCH /api/v1/me",
+			"avatar":         "GET /api/v1/me/avatar?v=<avatarVersion>",
 			"syncPush":       "POST /api/v1/sync/push",
 			"syncPull":       "GET /api/v1/sync/pull?since=<rev>&limit=<n>",
 		},
@@ -277,6 +288,7 @@ func withinDir(root, target string) bool {
 type credentialsReq struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
+	Nickname string `json:"nickname,omitempty"`
 }
 
 type authResp struct {
@@ -294,12 +306,14 @@ func (s *server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "请求格式不正确")
 		return
 	}
-	user, err := s.store.Register(req.Username, req.Password)
+	user, err := s.store.Register(req.Username, req.Password, req.Nickname)
 	if err != nil {
 		switch {
 		case errors.Is(err, store.ErrUserExists):
 			writeError(w, http.StatusConflict, err.Error())
-		case errors.Is(err, store.ErrInvalidUsername), errors.Is(err, store.ErrInvalidPasswordFmt):
+		case errors.Is(err, store.ErrInvalidUsername),
+			errors.Is(err, store.ErrInvalidPasswordFmt),
+			errors.Is(err, store.ErrInvalidNickname):
 			writeError(w, http.StatusBadRequest, err.Error())
 		default:
 			s.log.Error("register failed", "err", err)
@@ -363,6 +377,108 @@ func (s *server) handleMe(w http.ResponseWriter, r *http.Request) {
 	}
 	rev, _ := s.store.GlobalSyncRev()
 	writeJSON(w, http.StatusOK, map[string]any{"user": fresh.Public(), "serverRev": rev})
+}
+
+// handleUpdateProfile 更新昵称与/或头像。
+// avatar 字段省略=不变；null=清除头像；"data:image/...;base64,..."=替换头像。
+func (s *server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Nickname *string         `json:"nickname"`
+		Avatar   json.RawMessage `json:"avatar"`
+	}
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "请求格式不正确")
+		return
+	}
+	var nickname *string
+	if req.Nickname != nil {
+		clean, err := store.NormalizeNickname(*req.Nickname)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		nickname = &clean
+	}
+	var avatar *store.Avatar
+	if len(req.Avatar) > 0 && string(bytes.TrimSpace(req.Avatar)) != "null" {
+		var raw string
+		if err := json.Unmarshal(req.Avatar, &raw); err != nil {
+			writeError(w, http.StatusBadRequest, errAvatarFormat.Error())
+			return
+		}
+		ct, data, err := parseAvatarDataURL(raw)
+		if err != nil {
+			if errors.Is(err, errAvatarTooLarge) {
+				writeError(w, http.StatusRequestEntityTooLarge, err.Error())
+			} else {
+				writeError(w, http.StatusBadRequest, err.Error())
+			}
+			return
+		}
+		avatar = &store.Avatar{ContentType: ct, Data: data}
+	} else if len(req.Avatar) > 0 {
+		avatar = &store.Avatar{} // 显式 null：清除头像
+	}
+	fresh, err := s.store.UpdateProfile(userFromCtx(r).ID, nickname, avatar)
+	if err != nil {
+		if errors.Is(err, store.ErrInvalidNickname) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		s.log.Error("update profile failed", "err", err)
+		writeError(w, http.StatusInternalServerError, "服务器内部错误")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"user": fresh.Public()})
+}
+
+func (s *server) handleAvatar(w http.ResponseWriter, r *http.Request) {
+	av, err := s.store.Avatar(userFromCtx(r).ID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "尚未设置头像")
+		return
+	}
+	w.Header().Set("Content-Type", av.ContentType)
+	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	http.ServeContent(w, r, "avatar", time.UnixMilli(av.UpdatedAtMs), bytes.NewReader(av.Data))
+}
+
+// parseAvatarDataURL 校验并解码 `data:image/<type>;base64,<payload>`，按文件头识别真实图片类型。
+func parseAvatarDataURL(raw string) (string, []byte, error) {
+	prefixes := []struct {
+		prefix      string
+		contentType string
+		magic       []byte
+	}{
+		{"data:image/jpeg;base64,", "image/jpeg", []byte{0xff, 0xd8, 0xff}},
+		{"data:image/png;base64,", "image/png", []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}},
+		{"data:image/webp;base64,", "image/webp", []byte("RIFF")},
+		{"data:image/gif;base64,", "image/gif", []byte("GIF8")},
+	}
+	for _, p := range prefixes {
+		if !strings.HasPrefix(raw, p.prefix) {
+			continue
+		}
+		encoded := raw[len(p.prefix):]
+		if len(encoded) > maxAvatarB64 {
+			return "", nil, errAvatarTooLarge
+		}
+		data, err := base64.StdEncoding.DecodeString(encoded)
+		if err != nil || len(data) == 0 {
+			return "", nil, errAvatarFormat
+		}
+		if len(data) > maxAvatarBytes {
+			return "", nil, errAvatarTooLarge
+		}
+		if !bytes.HasPrefix(data, p.magic) {
+			return "", nil, errAvatarFormat
+		}
+		if p.contentType == "image/webp" && (len(data) < 12 || !bytes.Equal(data[8:12], []byte("WEBP"))) {
+			return "", nil, errAvatarFormat
+		}
+		return p.contentType, data, nil
+	}
+	return "", nil, errAvatarFormat
 }
 
 func (s *server) handleDeleteMe(w http.ResponseWriter, r *http.Request) {

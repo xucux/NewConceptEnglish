@@ -3,7 +3,7 @@
 单二进制、无外部依赖的传输型后端，承接三类能力：
 
 1. **资源分发**：按与现有 App 完全兼容的 URL 布局提供 `manifest.json`、`packs/*.zip`（Range 断点续传 / HEAD / 416）、`models/manifest.json`、`models/*`；
-2. **用户注册登录**：用户名 + 密码注册 / 登录 / 登出 / 查询 / 注销账号，Argon2id 哈希、不透明会话令牌（只存摘要）；
+2. **用户注册登录与个人资料**：用户名 + 密码注册（可选昵称）/ 登录 / 登出 / 查询 / 修改昵称与头像 / 注销账号，Argon2id 哈希、不透明会话令牌（只存摘要）；
 3. **学习数据同步**：客户端开启「云端托管」后把 8 张学习数据表按 revision 增量推送 / 拉取，LWW 冲突处理，支持删除墓碑。
 
 > 这里才是**真正的后端**。`tools/resource_server/`（Python 脚本）仅保留为开发期本地小工具（快速起局域网资源服务 / 重建 manifest），公网或长期部署请用本目录。
@@ -109,13 +109,19 @@ curl http://127.0.0.1:8080/health
 
 | 方法与路径 | 请求体 | 成功响应 |
 | --- | --- | --- |
-| `POST /api/v1/auth/register` | `{"username":"alice_01","password":"secret123"}` | `201 {"token":"...","user":{"id","username","createdAtMs","syncRev"}}` |
-| `POST /api/v1/auth/login` | 同上 | `200 {"token":"...","user":{...}}` |
+| `POST /api/v1/auth/register` | `{"username":"alice_01","password":"secret123","nickname":"可选昵称"}` | `201 {"token":"...","user":{"id","username","nickname","avatarVersion","createdAtMs","syncRev"}}` |
+| `POST /api/v1/auth/login` | `{"username":"alice_01","password":"secret123"}` | `200 {"token":"...","user":{...}}` |
 | `POST /api/v1/auth/logout` | 空 | `200 {"ok":true}`（令牌立即失效） |
 | `GET /api/v1/me` | — | `200 {"user":{...},"serverRev":<全局修订号>}` |
-| `DELETE /api/v1/me` | `{"password":"secret123"}` | `200 {"ok":true}`（删除账号 + 会话 + 全部同步数据） |
+| `PATCH /api/v1/me` | `{"nickname":"小明","avatar":"data:image/png;base64,..."}`（字段可省略；`"avatar":null` 清除头像） | `200 {"user":{...}}` |
+| `GET /api/v1/me/avatar?v=<avatarVersion>` | — | `200 image/png`（二进制，需鉴权；未设置时 `404`） |
+| `DELETE /api/v1/me` | `{"password":"secret123"}` | `200 {"ok":true}`（删除账号 + 会话 + 头像 + 全部同步数据） |
 
-规则：用户名 3–32 位 `[A-Za-z0-9_]`，唯一性不区分大小写（保留注册时的大小写）；密码 6–128 位。登录/注册接口带内存限流（同 IP 5 分钟内失败 10 次后返回 429）。错误码：`400` 参数不合法、`401` 未登录/密码错误、`409` 用户名已存在、`429` 过于频繁。
+规则：
+- `username` 为不可变登录名：3–32 位 `[A-Za-z0-9_]`，唯一性不区分大小写（保留注册时的大小写）；密码 6–128 位；
+- `nickname` 为展示昵称：1–32 个字符（去首尾空白，拒绝控制字符），注册留空时默认取 `username`，登录/查询/资料更新均返回最新值，随账号跨设备同步；
+- `avatar` 为 `data:image/(jpeg|png|webp|gif);base64,...` data URL，按文件头校验真实图片类型，解码后 ≤ 512KB，存于 bbolt `avatars` bucket；`avatarVersion` 单调递增（0 表示无头像），客户端用 `?v=` 绕过缓存；App 端选图后居中裁切并压缩至 192×192 PNG 再上传；
+- 登录/注册接口带内存限流（同 IP 5 分钟内失败 10 次后返回 429）。错误码：`400` 参数不合法、`401` 未登录/密码错误、`409` 用户名已存在、`413` 头像过大、`429` 过于频繁。
 
 ### 同步
 
@@ -158,8 +164,8 @@ go test ./... -v
 ```
 
 - `internal/secure`：Argon2id 哈希/校验/篡改拒绝、令牌与 ID 生成。
-- `internal/store`：注册/登录/会话/过期语义、重名与非法参数、推送/拉取/revision 排序/LWW 拒绝旧版本/墓碑/分页/用户隔离、注销清数据、重开文件持久化。
-- `internal/api`：HTTP 全链路（注册/登录/登出/注销、鉴权、同步推拉/冲突/隔离/限流前置校验/非法参数）、资源接口（manifest、HEAD、完整下载、Range 206/416、模型清单与文件、白名单与穿越 404）、CORS 预检。
+- `internal/store`：注册/登录/会话/过期语义、重名与非法参数、昵称规整与头像读写/版本递增/注销清理、推送/拉取/revision 排序/LWW 拒绝旧版本/墓碑/分页/用户隔离、注销清数据、重开文件持久化。
+- `internal/api`：HTTP 全链路（注册带昵称/登录/登出/资料与头像更新/头像读取/注销、鉴权、同步推拉/冲突/隔离/限流前置校验/非法参数）、资源接口（manifest、HEAD、完整下载、Range 206/416、模型清单与文件、白名单与穿越 404）、CORS 预检。
 - 已用真实 `tools/dist`（2.1G 资源包）烟测 `/health`、`/manifest.json`、`/packs/NCE1.zip` Range 206、`/models/manifest.json`、注册→推送→拉取。
 
 ## 目录

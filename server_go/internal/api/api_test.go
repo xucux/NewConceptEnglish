@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -419,5 +420,93 @@ func TestSyncFlow(t *testing.T) {
 	resp2.Body.Close()
 	if resp2.StatusCode != http.StatusNoContent || resp2.Header.Get("Access-Control-Allow-Origin") != "*" {
 		t.Fatalf("cors preflight: %d", resp2.StatusCode)
+	}
+}
+
+func TestProfileAndAvatarFlow(t *testing.T) {
+	e := newTestEnv(t)
+	resp, body := e.do(http.MethodPost, "/api/v1/auth/register", "", map[string]string{
+		"username": "profile_user", "password": "pass1234", "nickname": "小明",
+	})
+	if resp.StatusCode != http.StatusCreated || !bytes.Contains(body, []byte(`"nickname":"小明"`)) {
+		t.Fatalf("register with nickname: %d %s", resp.StatusCode, body)
+	}
+	var reg struct {
+		Token string `json:"token"`
+		User  struct {
+			ID            string `json:"id"`
+			Nickname      string `json:"nickname"`
+			AvatarVersion int64  `json:"avatarVersion"`
+		} `json:"user"`
+	}
+	_ = json.Unmarshal(body, &reg)
+	if reg.User.AvatarVersion != 0 {
+		t.Fatalf("new user should have no avatar: %s", body)
+	}
+
+	// 未设置头像
+	resp, _ = e.do(http.MethodGet, "/api/v1/me/avatar", reg.Token, nil)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("empty avatar should be 404, got %d", resp.StatusCode)
+	}
+
+	// 非法昵称
+	resp, _ = e.do(http.MethodPatch, "/api/v1/me", reg.Token, map[string]any{"nickname": "   "})
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("blank nickname: %d", resp.StatusCode)
+	}
+
+	// 非法头像（data URL 声明 jpeg 但内容不是）
+	resp, _ = e.do(http.MethodPatch, "/api/v1/me", reg.Token, map[string]any{
+		"avatar": "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString([]byte("NOT-AN-IMAGE")),
+	})
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("bad avatar magic: %d", resp.StatusCode)
+	}
+
+	// 上传头像 + 同时改昵称
+	jpegBytes := []byte{0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 'J', 'F', 'I', 'F'}
+	avatarURL := "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(jpegBytes)
+	resp, body = e.do(http.MethodPatch, "/api/v1/me", reg.Token, map[string]any{
+		"nickname": " 英语学习者 ", "avatar": avatarURL,
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("update profile: %d %s", resp.StatusCode, body)
+	}
+	_ = json.Unmarshal(body, &reg)
+	if reg.User.Nickname != "英语学习者" || reg.User.AvatarVersion == 0 {
+		t.Fatalf("updated user: %s", body)
+	}
+
+	// 登录/me 返回资料
+	resp, body = e.do(http.MethodPost, "/api/v1/auth/login", "", map[string]string{
+		"username": "profile_user", "password": "pass1234",
+	})
+	if resp.StatusCode != http.StatusOK || !bytes.Contains(body, []byte(`"nickname":"英语学习者"`)) || !bytes.Contains(body, []byte(`"avatarVersion":`)) {
+		t.Fatalf("login profile: %d %s", resp.StatusCode, body)
+	}
+	resp, body = e.do(http.MethodGet, "/api/v1/me", reg.Token, nil)
+	if resp.StatusCode != http.StatusOK || !bytes.Contains(body, []byte(`"nickname":"英语学习者"`)) {
+		t.Fatalf("me profile: %d %s", resp.StatusCode, body)
+	}
+
+	// 读取头像（需鉴权）
+	resp, _ = e.do(http.MethodGet, "/api/v1/me/avatar", "", nil)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("avatar without token: %d", resp.StatusCode)
+	}
+	resp, body = e.do(http.MethodGet, "/api/v1/me/avatar", reg.Token, nil)
+	if resp.StatusCode != http.StatusOK || !bytes.Equal(body, jpegBytes) || resp.Header.Get("Content-Type") != "image/jpeg" {
+		t.Fatalf("avatar get: %d %q ct=%s", resp.StatusCode, body, resp.Header.Get("Content-Type"))
+	}
+
+	// 清除头像
+	resp, body = e.do(http.MethodPatch, "/api/v1/me", reg.Token, map[string]any{"avatar": nil})
+	if resp.StatusCode != http.StatusOK || !bytes.Contains(body, []byte(`"avatarVersion":0`)) {
+		t.Fatalf("clear avatar: %d %s", resp.StatusCode, body)
+	}
+	resp, _ = e.do(http.MethodGet, "/api/v1/me/avatar", reg.Token, nil)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("cleared avatar should be 404, got %d", resp.StatusCode)
 	}
 }

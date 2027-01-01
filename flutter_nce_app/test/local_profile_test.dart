@@ -31,6 +31,32 @@ void main() {
       expect(sp.getString(kPrefNickname), kDefaultNickname);
     });
 
+    test('本地头像 data URL 持久化与清除', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences sp = await SharedPreferences.getInstance();
+      final ProviderContainer container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(sp)],
+      );
+      addTearDown(container.dispose);
+      final LocalProfileController ctrl = container.read(
+        localProfileProvider.notifier,
+      );
+
+      expect(container.read(localProfileProvider).avatarDataUrl, isNull);
+      await ctrl.setAvatar('data:image/png;base64,iVBORw0KGgo=');
+      expect(
+        container.read(localProfileProvider).avatarDataUrl,
+        'data:image/png;base64,iVBORw0KGgo=',
+      );
+      expect(sp.getString(kPrefAvatar), 'data:image/png;base64,iVBORw0KGgo=');
+      await ctrl.setAvatar(null);
+      expect(container.read(localProfileProvider).avatarDataUrl, isNull);
+      expect(sp.getString(kPrefAvatar), isNull);
+      // 非图片 data URL 被拒绝
+      await ctrl.setAvatar('https://example.com/avatar.png');
+      expect(container.read(localProfileProvider).avatarDataUrl, isNull);
+    });
+
     test('启动时读取已保存昵称；缺少偏好存储时不抛错', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         kPrefNickname: '已保存昵称',

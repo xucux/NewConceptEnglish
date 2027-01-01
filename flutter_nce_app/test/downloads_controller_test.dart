@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:english_learn/core/constants.dart';
 import 'package:english_learn/core/db/database.dart';
 import 'package:english_learn/core/db/db_provider.dart';
+import 'package:english_learn/core/network/resource_source.dart';
 import 'package:english_learn/core/storage/pack_models.dart';
 import 'package:english_learn/core/storage/resource_storage.dart';
 import 'package:english_learn/features/books/data/drift_books_repository.dart';
@@ -67,9 +68,15 @@ class _FakeApi extends ResourceApi {
   final PackManifest manifest;
   final List<int> packBytes;
   int downloadCalls = 0;
+  final List<String> fetchUrls = <String>[];
+  Object? fetchError;
 
   @override
-  Future<PackManifest> fetchManifest(String manifestUrl) async => manifest;
+  Future<PackManifest> fetchManifest(String manifestUrl) async {
+    fetchUrls.add(manifestUrl);
+    if (fetchError != null) throw fetchError!;
+    return manifest;
+  }
 
   @override
   Future<DownloadResult> downloadResumable({
@@ -114,8 +121,9 @@ class _Harness {
 Future<_Harness> _createHarness({
   required List<int> packBytes,
   String? overrideSha256,
+  Map<String, Object> prefs = const <String, Object>{},
 }) async {
-  SharedPreferences.setMockInitialValues(<String, Object>{});
+  SharedPreferences.setMockInitialValues(prefs);
   final Directory dir = Directory.systemTemp.createTempSync('nce_ctrl_test_');
   final AppDatabase db = AppDatabase(NativeDatabase.memory());
   final ResourceStorage storage = ResourceStorage(rootDir: dir);
@@ -239,5 +247,67 @@ void main() {
     expect(h.state.manifestUrl, 'http://192.168.1.5:8000/manifest.json');
     await h.controller.resetManifestUrl();
     expect(h.state.manifestUrl, kDefaultManifestUrl);
+  });
+
+  test('已设置同步服务端地址：进入页面自动从服务端拉取，来源切换可回到自定义', () async {
+    final _Harness h = await _createHarness(
+      packBytes: _buildZip(),
+      prefs: <String, Object>{kPrefSyncServerUrl: 'http://192.168.1.5:8080'},
+    );
+    expect(h.state.sourceMode, ResourceSourceMode.syncServer);
+    expect(h.state.manifestUrl, 'http://192.168.1.5:8080/manifest.json');
+    expect(h.fakeApi.fetchUrls, <String>['http://192.168.1.5:8080/manifest.json']);
+    expect(h.state.manifest, isNotNull);
+
+    await h.controller.setSourceMode(ResourceSourceMode.custom);
+    expect(h.state.sourceMode, ResourceSourceMode.custom);
+    expect(h.state.manifestUrl, kDefaultManifestUrl);
+    expect(h.state.manifest, isNull);
+    expect(h.fakeApi.fetchUrls, hasLength(1));
+
+    await h.controller.setSourceMode(ResourceSourceMode.syncServer);
+    expect(h.state.sourceMode, ResourceSourceMode.syncServer);
+    expect(h.state.manifest, isNotNull);
+    expect(h.fakeApi.fetchUrls, hasLength(2));
+  });
+
+  test('跟随同步服务端但未填服务端地址：提示去设置且不发请求', () async {
+    final _Harness h = await _createHarness(
+      packBytes: _buildZip(),
+      prefs: <String, Object>{kPrefResourceSourceMode: 'syncServer'},
+    );
+    expect(h.state.sourceMode, ResourceSourceMode.syncServer);
+    expect(h.state.manifestError, contains('尚未填写服务端地址'));
+    expect(h.fakeApi.fetchUrls, isEmpty);
+  });
+
+  test('保存自定义清单地址会切回 custom 来源，不跟随同步服务端', () async {
+    final _Harness h = await _createHarness(
+      packBytes: _buildZip(),
+      prefs: <String, Object>{kPrefSyncServerUrl: 'http://192.168.1.5:8080'},
+    );
+    expect(h.state.usingSyncServer, isTrue);
+    await h.controller.saveManifestUrl('http://10.0.2.2:8000/manifest.json');
+    expect(h.state.sourceMode, ResourceSourceMode.custom);
+    expect(h.state.manifestUrl, 'http://10.0.2.2:8000/manifest.json');
+    final SharedPreferences sp = await SharedPreferences.getInstance();
+    expect(sp.getString(kPrefResourceSourceMode), 'custom');
+  });
+
+  test('服务端 404：给出未挂载资源目录的友好提示', () async {
+    final _Harness h = await _createHarness(
+      packBytes: _buildZip(),
+      prefs: <String, Object>{kPrefSyncServerUrl: 'http://192.168.1.5:8080'},
+    );
+    h.fakeApi.fetchError = DioException(
+      requestOptions: RequestOptions(path: '/manifest.json'),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(path: '/manifest.json'),
+        statusCode: 404,
+      ),
+      type: DioExceptionType.badResponse,
+    );
+    await h.controller.fetchManifest();
+    expect(h.state.manifestError, contains('服务端未找到 manifest.json（404）'));
   });
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/network/resource_source.dart';
 import '../../../core/network/resource_url_config.dart';
 import '../../../core/storage/pack_models.dart';
 import '../../books/presentation/widgets/book_cover.dart';
@@ -14,10 +16,15 @@ String _mb(int bytes) => bytes <= 0
     ? '0MB'
     : '${(bytes / 1048576).toStringAsFixed(bytes >= 104857600 ? 0 : 1)}MB';
 
-/// 离线资源管理页：资源地址、拉取 manifest、分册下载（完整包/仅美音）、
-/// 本地 zip 导入、已安装资源删除。
+/// 离线资源管理页：分 3 个子 Tab 配置与管理。
+/// - 资源地址：跟随同步服务端 / 自定义清单地址、服务端拉取、GitHub 镜像加速；
+/// - 分册下载：拉取到的 manifest 分册列表（完整包 / 仅美音、断点续传）；
+/// - 本地管理：本地 zip 导入、已安装资源删除、端侧离线模型。
 class DownloadsPage extends ConsumerWidget {
-  const DownloadsPage({super.key});
+  const DownloadsPage({super.key, this.initialTab = 0});
+
+  /// 初始子 Tab：0=资源地址，1=分册下载，2=本地管理。
+  final int initialTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,181 +35,420 @@ class DownloadsPage extends ConsumerWidget {
       downloadsControllerProvider.notifier,
     );
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('离线资源管理')),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stackTrace) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text('加载失败：$error', textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => ref.invalidate(downloadsControllerProvider),
-                  child: const Text('重试'),
-                ),
-              ],
-            ),
+    return DefaultTabController(
+      length: 3,
+      initialIndex: initialTab.clamp(0, 2),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('离线资源管理'),
+          bottom: const TabBar(
+            tabs: <Widget>[
+              Tab(text: '资源地址', icon: Icon(Icons.link_outlined)),
+              Tab(text: '分册下载', icon: Icon(Icons.cloud_download_outlined)),
+              Tab(text: '本地管理', icon: Icon(Icons.inventory_2_outlined)),
+            ],
           ),
         ),
-        data: (DownloadsState s) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: <Widget>[
-            if (s.message != null) ...<Widget>[
-              _MessageBanner(text: s.message!),
-              const SizedBox(height: 8),
-            ],
-            const _SectionTitle('资源地址'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _ManifestUrlField(
-                      url: s.manifestUrl,
-                      busy: s.loadingManifest,
-                      onSave: (String url) async {
-                        final bool ok = await notifier.saveManifestUrl(url);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(ok ? '资源地址已保存' : '地址无效：请填写 http(s) 开头的 URL'),
-                            ),
-                          );
-                        }
-                        return ok;
-                      },
-                      onFetch: (String url) async {
-                        await notifier.saveAndFetch(url);
-                        ref.invalidate(modelsControllerProvider);
-                      },
-                      onReset: () async {
-                        await notifier.resetManifestUrl();
-                        ref.invalidate(modelsControllerProvider);
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '默认使用内置 GitHub 直链（清单与资源包发布在 GitHub Release）；'
-                      '本地资源服务启动后终端会打印局域网地址，形如 http://192.168.x.x:8000/manifest.json，可改为该地址。',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        height: 1.5,
-                      ),
-                    ),
-                    if (s.manifestError != null) ...<Widget>[
-                      const SizedBox(height: 10),
-                      _ErrorBox(text: s.manifestError!),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            const _SectionTitle('GitHub 镜像加速'),
-            const _GithubMirrorCard(),
-            const _SectionTitle('本地导入'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            '手动选择手机里的资源包 zip 导入。微信/网盘收到的 zip 请先保存到手机（或“用其他应用打开”后保存），再在这里选择。',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  height: 1.5,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        FilledButton.tonalIcon(
-                          onPressed: s.importing
-                              ? null
-                              : notifier.importLocalZip,
-                          icon: s.importing
-                              ? const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.file_upload_outlined,
-                                  size: 18,
-                                ),
-                          label: Text(s.importing ? '导入中…' : '导入 zip'),
-                        ),
-                      ],
-                    ),
-                    if (s.importing && s.importingName != null) ...<Widget>[
-                      const SizedBox(height: 10),
-                      Row(
-                        children: <Widget>[
-                          const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '正在解压并导入 ${s.importingName}…',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (s.manifest != null)
-              ..._buildManifestSection(context, ref, s, notifier)
-            else ...<Widget>[
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  s.loadingManifest ? '正在获取资源列表…' : '点击「获取资源列表」查看可下载的分册',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+        body: async.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (Object error, StackTrace stackTrace) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text('加载失败：$error', textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: () => ref.invalidate(downloadsControllerProvider),
+                    child: const Text('重试'),
                   ),
-                ),
+                ],
               ),
-            ],
-            if (s.installed.isNotEmpty) ...<Widget>[
-              const _SectionTitle('已安装资源'),
-              for (final InstalledPackInfo p in s.installed)
+            ),
+          ),
+          data: (DownloadsState s) => Column(
+            children: <Widget>[
+              if (s.message != null) ...<Widget>[
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _InstalledTile(
-                    pack: p,
-                    onDelete: () => _confirmDelete(context, notifier, p),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: _MessageBanner(text: s.message!),
                 ),
+              ],
+              Expanded(
+                child: TabBarView(
+                  children: <Widget>[
+                    _buildSourceTab(context, ref, s, notifier),
+                    _buildDownloadTab(context, ref, s, notifier),
+                    _buildLocalTab(context, ref, s, notifier),
+                  ],
+                ),
+              ),
             ],
-            const _OfflineModelsSection(),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  List<Widget> _buildManifestSection(
+  Widget _buildSourceTab(
     BuildContext context,
     WidgetRef ref,
+    DownloadsState s,
+    DownloadsController notifier,
+  ) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final bool syncMode = s.sourceMode == ResourceSourceMode.syncServer;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      children: <Widget>[
+        const _SectionTitle('资源来源'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SegmentedButton<ResourceSourceMode>(
+                  segments: const <ButtonSegment<ResourceSourceMode>>[
+                    ButtonSegment<ResourceSourceMode>(
+                      value: ResourceSourceMode.syncServer,
+                      label: Text('跟随同步服务端'),
+                      icon: Icon(Icons.dns_outlined),
+                    ),
+                    ButtonSegment<ResourceSourceMode>(
+                      value: ResourceSourceMode.custom,
+                      label: Text('自定义地址'),
+                      icon: Icon(Icons.link_outlined),
+                    ),
+                  ],
+                  selected: <ResourceSourceMode>{s.sourceMode},
+                  onSelectionChanged: (Set<ResourceSourceMode> next) {
+                    final ResourceSourceMode mode = next.first;
+                    if (mode != s.sourceMode) notifier.setSourceMode(mode);
+                  },
+                ),
+                const SizedBox(height: 14),
+                if (syncMode) ...<Widget>[
+                  Text(
+                    '同步服务端地址（来自「账号与同步」）',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    s.syncServerUrl.isEmpty ? '未填写' : s.syncServerUrl,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (s.syncServerUrl.isEmpty) ...<Widget>[
+                    OutlinedButton.icon(
+                      onPressed: () => context.push('/sync'),
+                      icon: const Icon(Icons.settings_outlined, size: 18),
+                      label: const Text('去设置服务端地址'),
+                    ),
+                  ] else ...<Widget>[
+                    Text(
+                      '当前资源清单（模型清单与版本检查同源）',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      s.manifestUrl,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: s.loadingManifest
+                                ? null
+                                : () async {
+                                    await notifier.fetchManifest();
+                                    ref.invalidate(modelsControllerProvider);
+                                  },
+                            icon: s.loadingManifest
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.cloud_download_outlined,
+                                    size: 18,
+                                  ),
+                            label: Text(
+                              s.loadingManifest ? '拉取中…' : '测试并拉取',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: () => context.push('/sync'),
+                          child: const Text('修改服务端'),
+                        ),
+                      ],
+                    ),
+                    if (s.manifest != null) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.check_circle_outline,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '已拉取：数据版本 v${s.manifest!.dataVersion}，共 ${s.manifest!.books.length} 册',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => DefaultTabController.of(
+                              context,
+                            ).animateTo(1),
+                            child: const Text('去分册下载 →'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ] else ...<Widget>[
+                  _ManifestUrlField(
+                    url: s.customManifestUrl,
+                    busy: s.loadingManifest,
+                    onSave: (String url) async {
+                      final bool ok = await notifier.saveManifestUrl(url);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ok
+                                  ? '资源地址已保存'
+                                  : '地址无效：请填写 http(s) 开头的 URL',
+                            ),
+                          ),
+                        );
+                      }
+                      return ok;
+                    },
+                    onFetch: (String url) async {
+                      await notifier.saveAndFetch(url);
+                      ref.invalidate(modelsControllerProvider);
+                    },
+                    onReset: () async {
+                      await notifier.resetManifestUrl();
+                      ref.invalidate(modelsControllerProvider);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '默认使用内置 GitHub 直链（清单与资源包发布在 GitHub Release）；'
+                    '本地资源服务或自建服务端启动后，可直接填 http://192.168.x.x:8000/manifest.json，'
+                    '或切换上方「跟随同步服务端」自动使用已设置的服务端地址。',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+                  if (s.manifest != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () =>
+                            DefaultTabController.of(context).animateTo(1),
+                        child: const Text('已获取资源列表，去分册下载 →'),
+                      ),
+                    ),
+                  ],
+                ],
+                if (s.manifestError != null) ...<Widget>[
+                  const SizedBox(height: 10),
+                  _ErrorBox(text: s.manifestError!),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const _SectionTitle('GitHub 镜像加速'),
+        const _GithubMirrorCard(),
+      ],
+    );
+  }
+
+  Widget _buildDownloadTab(
+    BuildContext context,
+    WidgetRef ref,
+    DownloadsState s,
+    DownloadsController notifier,
+  ) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      children: <Widget>[
+        if (s.manifest != null) ..._buildManifestSection(s, notifier)
+        else ...<Widget>[
+          const _SectionTitle('可下载资源'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    s.loadingManifest
+                        ? '正在从服务端获取资源列表…'
+                        : '尚未获取资源列表',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '请先在「资源地址」选择跟随同步服务端或填写自定义清单地址，'
+                    '再拉取 manifest 查看可下载的分册。',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+                  if (s.manifestError != null) ...<Widget>[
+                    const SizedBox(height: 10),
+                    _ErrorBox(text: s.manifestError!),
+                  ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        onPressed: s.loadingManifest
+                            ? null
+                            : () async {
+                                if (s.sourceMode ==
+                                        ResourceSourceMode.syncServer &&
+                                    s.syncServerUrl.isEmpty) {
+                                  DefaultTabController.of(
+                                    context,
+                                  ).animateTo(0);
+                                  return;
+                                }
+                                await notifier.fetchManifest();
+                                ref.invalidate(modelsControllerProvider);
+                              },
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: const Text('立即拉取'),
+                      ),
+                      OutlinedButton(
+                        onPressed: () =>
+                            DefaultTabController.of(context).animateTo(0),
+                        child: const Text('配置资源地址'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildLocalTab(
+    BuildContext context,
+    WidgetRef ref,
+    DownloadsState s,
+    DownloadsController notifier,
+  ) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      children: <Widget>[
+        const _SectionTitle('本地导入'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        '手动选择手机里的资源包 zip 导入。微信/网盘收到的 zip 请先保存到手机（或“用其他应用打开”后保存），再在这里选择。',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton.tonalIcon(
+                      onPressed: s.importing ? null : notifier.importLocalZip,
+                      icon: s.importing
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.file_upload_outlined, size: 18),
+                      label: Text(s.importing ? '导入中…' : '导入 zip'),
+                    ),
+                  ],
+                ),
+                if (s.importing && s.importingName != null) ...<Widget>[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '正在解压并导入 ${s.importingName}…',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (s.installed.isNotEmpty) ...<Widget>[
+          const _SectionTitle('已安装资源'),
+          for (final InstalledPackInfo p in s.installed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _InstalledTile(
+                pack: p,
+                onDelete: () => _confirmDelete(context, notifier, p),
+              ),
+            ),
+        ],
+        const _OfflineModelsSection(),
+      ],
+    );
+  }
+
+  List<Widget> _buildManifestSection(
     DownloadsState s,
     DownloadsController notifier,
   ) {

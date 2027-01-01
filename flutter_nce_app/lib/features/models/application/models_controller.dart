@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants.dart';
 import '../../../core/db/database.dart';
 import '../../../core/db/db_provider.dart';
+import '../../../core/network/resource_source.dart';
 import '../../../core/network/resource_url_config.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../data/model_installer.dart';
@@ -56,8 +57,7 @@ class ModelsController extends AsyncNotifier<ModelsState> {
       // 测试或未在 main() 预加载时退回全局实例
       prefs = await SharedPreferences.getInstance();
     }
-    final String manifestUrl =
-        prefs.getString(kPrefManifestUrl) ?? kDefaultManifestUrl;
+    final String manifestUrl = readResourceSource(prefs).effectiveManifestUrl;
     List<AsrModelInfo> infos = const <AsrModelInfo>[];
     String? error;
     if (refreshManifest) {

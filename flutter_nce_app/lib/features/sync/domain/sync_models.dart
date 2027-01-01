@@ -13,16 +13,46 @@ String asString(dynamic v, [String fallback = '']) {
   return v.toString();
 }
 
-/// 已登录用户信息。
+/// 已登录用户信息（登录名为不可变的 username，昵称与头像可编辑并随账号跨设备同步）。
 class SyncUser {
-  const SyncUser({required this.id, required this.username});
+  const SyncUser({
+    required this.id,
+    required this.username,
+    this.nickname = '',
+    this.avatarVersion = 0,
+  });
 
   final String id;
   final String username;
+  final String nickname;
+  final int avatarVersion;
+
+  bool get hasAvatar => avatarVersion > 0;
+
+  /// 展示用昵称：未设置时回退登录名。
+  String get displayName => nickname.trim().isEmpty ? username : nickname;
+
+  /// 云端头像地址（版本号用于绕过缓存；需附带 Bearer 令牌请求）。
+  String? avatarUrl(String serverUrl) {
+    if (!hasAvatar || serverUrl.isEmpty) return null;
+    final String base = serverUrl.endsWith('/')
+        ? serverUrl.substring(0, serverUrl.length - 1)
+        : serverUrl;
+    return '$base/api/v1/me/avatar?v=$avatarVersion';
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'username': username,
+    'nickname': nickname,
+    'avatarVersion': avatarVersion,
+  };
 
   factory SyncUser.fromJson(Map<String, dynamic> json) => SyncUser(
     id: asString(json['id']),
     username: asString(json['username']),
+    nickname: asString(json['nickname']),
+    avatarVersion: asInt(json['avatarVersion']),
   );
 }
 

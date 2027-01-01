@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/network/resource_source.dart';
 import '../../../core/storage/storage_providers.dart';
 import '../../downloads/application/downloads_controller.dart';
 import '../application/version_check.dart';
@@ -328,8 +329,7 @@ class _VersionCheckTileState extends ConsumerState<_VersionCheckTile> {
       } catch (_) {
         prefs = await SharedPreferences.getInstance();
       }
-      final String url =
-          prefs.getString(kPrefManifestUrl) ?? kDefaultManifestUrl;
+      final String url = readResourceSource(prefs).effectiveManifestUrl;
       const VersionCheckService service = DefaultVersionCheckService();
       final VersionCheckResult result = await service.check(
         currentVersion: kAppVersion,

@@ -3,9 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/resource_source.dart';
+import '../../me/application/avatar_picker.dart';
+import '../../me/presentation/avatar_image.dart';
+import '../../me/presentation/profile_edit_dialog.dart';
 import '../application/sync_controller.dart';
 
-/// 账号与同步 `/sync`：可选开启服务端托管（默认关闭，数据仅在本机）。
+/// 账号与同步 `/sync`：私有云服务端地址配置 + 注册/登录 + 云端个人资料 + 可选学习数据托管。
 class SyncPage extends ConsumerStatefulWidget {
   const SyncPage({super.key});
 
@@ -15,6 +19,7 @@ class SyncPage extends ConsumerStatefulWidget {
 
 class _SyncPageState extends ConsumerState<SyncPage> {
   final TextEditingController _urlCtrl = TextEditingController();
+  final TextEditingController _nickCtrl = TextEditingController();
   final TextEditingController _userCtrl = TextEditingController();
   final TextEditingController _passCtrl = TextEditingController();
   bool _seeded = false;
@@ -30,13 +35,16 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         _urlCtrl.text = s.serverUrl;
         _userCtrl.text = s.username;
       });
-      unawaited(ref.read(syncControllerProvider.notifier).autoSync());
+      final SyncController c = ref.read(syncControllerProvider.notifier);
+      if (s.loggedIn) await c.refreshProfile();
+      unawaited(c.autoSync());
     });
   }
 
   @override
   void dispose() {
     _urlCtrl.dispose();
+    _nickCtrl.dispose();
     _userCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
@@ -51,7 +59,37 @@ class _SyncPageState extends ConsumerState<SyncPage> {
 
   Future<void> _saveUrl() async {
     FocusScope.of(context).unfocus();
-    await ref.read(syncControllerProvider.notifier).saveServerUrl(_urlCtrl.text);
+    final SyncController c = ref.read(syncControllerProvider.notifier);
+    final SyncState? cur = ref.read(syncControllerProvider).value;
+    final String? normalized = SyncController.normalizeServerUrl(_urlCtrl.text);
+    if (normalized == null || normalized == cur?.serverUrl) {
+      await c.saveServerUrl(_urlCtrl.text);
+    } else if (cur != null && (cur.loggedIn || cur.enabled)) {
+      final bool? ok = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: const Text('更换服务端地址？'),
+          content: const Text(
+            '更换服务端会退出当前云端账号并清空本机同步游标，'
+            '本机学习数据不会删除。请在新的服务端重新登录或注册。',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('确认更换'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      await c.saveServerUrl(_urlCtrl.text);
+    } else {
+      await c.saveServerUrl(_urlCtrl.text);
+    }
     if (!mounted) return;
     final SyncState? s = ref.read(syncControllerProvider).value;
     if (s != null && s.serverUrl.isNotEmpty) {
@@ -63,11 +101,37 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     FocusScope.of(context).unfocus();
     final SyncController c = ref.read(syncControllerProvider.notifier);
     if (register) {
-      await c.register(_userCtrl.text, _passCtrl.text);
+      await c.register(
+        _userCtrl.text,
+        _passCtrl.text,
+        nickname: _nickCtrl.text,
+      );
     } else {
       await c.login(_userCtrl.text, _passCtrl.text);
     }
     _passCtrl.clear();
+  }
+
+  Future<void> _editProfile(SyncState s) async {
+    final String token = readSyncToken(ref);
+    final ProfileEditResult? result = await showProfileEditDialog(
+      context: context,
+      title: '编辑云端账号资料',
+      initialNickname: s.displayName,
+      cloud: true,
+      avatarPreview: AvatarImage(
+        cloudUrl: s.user?.avatarUrl(s.serverUrl),
+        token: token,
+        size: 64,
+      ),
+      pickAvatar: pickAvatarDataUrl,
+    );
+    if (result == null || !mounted) return;
+    await ref.read(syncControllerProvider.notifier).updateProfile(
+          nickname: result.nickname.isEmpty ? null : result.nickname,
+          avatarDataUrl: result.avatarDataUrl,
+          clearAvatar: result.clearAvatar,
+        );
   }
 
   Future<void> _deleteAccount() async {
@@ -107,7 +171,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            '服务端地址',
+            '私有云服务端地址',
             style: theme.textTheme.labelLarge?.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w700,
@@ -129,17 +193,37 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                     decoration: const InputDecoration(
                       labelText: '服务端地址',
                       hintText: 'http://192.168.1.10:8080',
-                      helperText: '填写自建后端的 base 地址（协议+主机+端口，不带路径）；\n与「离线资源」里填的 manifest.json 地址是同一台服务器',
+                      helperText: '填写自建后端的 base 地址（协议+主机+端口，不带路径）；\n'
+                          '保存时自动检测连通性，「离线资源管理」默认跟随此地址',
                       helperMaxLines: 3,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  if (s.serverUrl.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 10),
+                    Text(
+                      '资源清单：${manifestUrlOfServer(s.serverUrl)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (s.serverInfo != null) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        '已连接：${s.serverInfo!.service} v${s.serverInfo!.version}'
+                        '${s.serverInfo!.distReady ? ' · 资源目录就绪' : ' · 未挂载资源目录'}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
+                  ],
+                  const SizedBox(height: 10),
                   Row(
                     children: <Widget>[
                       FilledButton(
                         key: const ValueKey<String>('sync-save-url'),
                         onPressed: busy ? null : _saveUrl,
-                        child: const Text('保存地址'),
+                        child: const Text('保存并检测'),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
@@ -155,7 +239,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            '账号',
+            '账号与个人资料',
             style: theme.textTheme.labelLarge?.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w700,
@@ -190,6 +274,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           Text(
             '同步说明\n'
             '· 仅当开启「云端托管」并登录后才会把数据上传到你填写的服务器；关闭时与本机离线使用完全一致。\n'
+            '· 昵称与头像属于账号资料，随账号保存在服务端，登录同一账号的其他设备自动同步；未登录时使用本机资料。\n'
             '· 同步范围：学习进度、学习会话、单词复习、练习作答、错题本、练习会话、跟读评分、单词本，共 8 项。\n'
             '· 不同步：外观/播放等设备偏好、资源包与模型文件、跟读录音文件、下载记录。\n'
             '· 冲突处理：同一条记录以更新时间较新的版本为准；删除会以墓碑同步到其他设备。\n'
@@ -211,13 +296,23 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         TextField(
+          key: const ValueKey<String>('sync-nickname-field'),
+          controller: _nickCtrl,
+          enabled: !busy,
+          decoration: const InputDecoration(
+            labelText: '昵称（注册时选填）',
+            helperText: '留空则默认使用用户名；登录后可随时在「我的」或此处修改',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
           key: const ValueKey<String>('sync-username-field'),
           controller: _userCtrl,
           enabled: !busy,
           autocorrect: false,
           decoration: const InputDecoration(
             labelText: '用户名',
-            helperText: '3-32 位字母、数字或下划线',
+            helperText: '3-32 位字母、数字或下划线（登录名，注册后不可修改）',
           ),
         ),
         const SizedBox(height: 8),
@@ -262,17 +357,50 @@ class _SyncPageState extends ConsumerState<SyncPage> {
   Widget _buildLoggedIn(SyncState s, SyncController c) {
     final bool busy = s.busy;
     final ThemeData theme = Theme.of(context);
+    final String token = readSyncToken(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.account_circle_outlined),
-          title: Text(s.username),
-          subtitle: Text(
-            s.enabled ? '云端托管已开启' : '云端托管已关闭（开启后才会同步）',
-          ),
+        Row(
+          children: <Widget>[
+            AvatarImage(
+              key: const ValueKey<String>('sync-avatar'),
+              cloudUrl: s.user?.avatarUrl(s.serverUrl),
+              token: token,
+              size: 56,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    s.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '@${s.username} · ${s.enabled ? '云端托管已开启' : '云端托管已关闭（开启后才会同步）'}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey<String>('sync-edit-profile'),
+              onPressed: busy ? null : () => _editProfile(s),
+              icon: const Icon(Icons.edit_outlined, size: 16),
+              label: const Text('编辑资料'),
+            ),
+          ],
         ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -326,7 +454,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const Text(
-            '注销后服务器上的账号与全部同步数据将被永久删除，无法恢复；\n'
+            '注销后服务器上的账号、头像、昵称与全部同步数据将被永久删除，无法恢复；\n'
             '本机学习数据会保留，但不再上传。请输入密码确认：',
           ),
           const SizedBox(height: 12),

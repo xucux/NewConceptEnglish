@@ -8,13 +8,22 @@ abstract class SyncApi {
   Future<SyncAuthResult> register(
     String serverUrl,
     String username,
-    String password,
-  );
+    String password, {
+    String? nickname,
+  });
   Future<SyncAuthResult> login(
     String serverUrl,
     String username,
     String password,
   );
+  Future<SyncUser> me(String serverUrl, String token);
+  Future<SyncUser> updateProfile(
+    String serverUrl,
+    String token, {
+    String? nickname,
+    String? avatarDataUrl,
+    bool clearAvatar = false,
+  });
   Future<void> logout(String serverUrl, String token);
   Future<void> deleteAccount(String serverUrl, String token, String password);
   Future<SyncPushResponse> push(
@@ -103,6 +112,10 @@ class HttpSyncApi implements SyncApi {
     throw const SyncException('服务端返回格式不正确');
   }
 
+  Options _auth(String token) => Options(
+    headers: <String, dynamic>{'Authorization': 'Bearer $token'},
+  );
+
   @override
   Future<SyncServerInfo> health(String serverUrl) async {
     final Map<String, dynamic> m = _asMap(
@@ -119,13 +132,22 @@ class HttpSyncApi implements SyncApi {
   Future<SyncAuthResult> register(
     String serverUrl,
     String username,
-    String password,
-  ) async {
+    String password, {
+    String? nickname,
+  }) async {
+    final Map<String, dynamic> body = <String, dynamic>{
+      'username': username,
+      'password': password,
+    };
+    final String? cleanNickname = nickname?.trim();
+    if (cleanNickname != null && cleanNickname.isNotEmpty) {
+      body['nickname'] = cleanNickname;
+    }
     final Map<String, dynamic> m = _asMap(
       await _send(
         () => _dio.post<dynamic>(
           _u(serverUrl, '/api/v1/auth/register'),
-          data: <String, dynamic>{'username': username, 'password': password},
+          data: body,
         ),
       ),
     );
@@ -150,11 +172,55 @@ class HttpSyncApi implements SyncApi {
   }
 
   @override
+  Future<SyncUser> me(String serverUrl, String token) async {
+    final Map<String, dynamic> m = _asMap(
+      await _send(
+        () => _dio.get<dynamic>(
+          _u(serverUrl, '/api/v1/me'),
+          options: _auth(token),
+        ),
+      ),
+    );
+    return SyncUser.fromJson(
+      (m['user'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
+    );
+  }
+
+  @override
+  Future<SyncUser> updateProfile(
+    String serverUrl,
+    String token, {
+    String? nickname,
+    String? avatarDataUrl,
+    bool clearAvatar = false,
+  }) async {
+    final Map<String, dynamic> body = <String, dynamic>{};
+    if (nickname != null) body['nickname'] = nickname;
+    if (clearAvatar) {
+      body['avatar'] = null;
+    } else if (avatarDataUrl != null) {
+      body['avatar'] = avatarDataUrl;
+    }
+    final Map<String, dynamic> m = _asMap(
+      await _send(
+        () => _dio.patch<dynamic>(
+          _u(serverUrl, '/api/v1/me'),
+          data: body,
+          options: _auth(token),
+        ),
+      ),
+    );
+    return SyncUser.fromJson(
+      (m['user'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
+    );
+  }
+
+  @override
   Future<void> logout(String serverUrl, String token) async {
     await _send(
       () => _dio.post<dynamic>(
         _u(serverUrl, '/api/v1/auth/logout'),
-        options: Options(headers: <String, dynamic>{'Authorization': 'Bearer $token'}),
+        options: _auth(token),
       ),
     );
   }
@@ -169,7 +235,7 @@ class HttpSyncApi implements SyncApi {
       () => _dio.delete<dynamic>(
         _u(serverUrl, '/api/v1/me'),
         data: <String, dynamic>{'password': password},
-        options: Options(headers: <String, dynamic>{'Authorization': 'Bearer $token'}),
+        options: _auth(token),
       ),
     );
   }
@@ -187,7 +253,7 @@ class HttpSyncApi implements SyncApi {
           data: <String, dynamic>{
             'changes': changes.map((SyncChange c) => c.toJson()).toList(),
           },
-          options: Options(headers: <String, dynamic>{'Authorization': 'Bearer $token'}),
+          options: _auth(token),
         ),
       ),
     );
@@ -216,7 +282,7 @@ class HttpSyncApi implements SyncApi {
         () => _dio.get<dynamic>(
           _u(serverUrl, '/api/v1/sync/pull'),
           queryParameters: <String, dynamic>{'since': since, 'limit': limit},
-          options: Options(headers: <String, dynamic>{'Authorization': 'Bearer $token'}),
+          options: _auth(token),
         ),
       ),
     );

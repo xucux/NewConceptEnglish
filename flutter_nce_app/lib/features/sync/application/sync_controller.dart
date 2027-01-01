@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/db/db_provider.dart';
+import '../../../core/network/resource_source.dart';
 import '../../../core/storage/storage_providers.dart';
+import '../../downloads/application/downloads_controller.dart';
+import '../../models/application/models_controller.dart';
 import '../data/sync_api.dart';
 import '../data/sync_service.dart';
 import '../domain/sync_models.dart';
@@ -14,6 +19,8 @@ class SyncState {
     this.enabled = false,
     this.serverUrl = '',
     this.username = '',
+    this.user,
+    this.serverInfo,
     this.loggedIn = false,
     this.lastRev = 0,
     this.lastSyncAtMs,
@@ -26,12 +33,22 @@ class SyncState {
   final bool enabled;
   final String serverUrl;
   final String username;
+
+  /// 云端账号资料（含昵称与头像版本）；未登录时为空。
+  final SyncUser? user;
+
+  /// 最近一次连通性检测结果。
+  final SyncServerInfo? serverInfo;
+
   final bool loggedIn;
   final int lastRev;
   final int? lastSyncAtMs;
   final bool busy;
   final String? message;
   final String? error;
+
+  /// 展示用昵称：云端资料优先，回退登录名。
+  String get displayName => user?.displayName ?? username;
 
   /// 是否允许回到前台自动同步（由页面 / 测试控制，不持久化）。
   final bool autoSync;
@@ -40,6 +57,10 @@ class SyncState {
     bool? enabled,
     String? serverUrl,
     String? username,
+    SyncUser? user,
+    bool clearUser = false,
+    SyncServerInfo? serverInfo,
+    bool clearServerInfo = false,
     bool? loggedIn,
     int? lastRev,
     int? lastSyncAtMs,
@@ -55,6 +76,8 @@ class SyncState {
       enabled: enabled ?? this.enabled,
       serverUrl: serverUrl ?? this.serverUrl,
       username: username ?? this.username,
+      user: clearUser ? null : (user ?? this.user),
+      serverInfo: clearServerInfo ? null : (serverInfo ?? this.serverInfo),
       loggedIn: loggedIn ?? this.loggedIn,
       lastRev: lastRev ?? this.lastRev,
       lastSyncAtMs: clearLastSync ? null : (lastSyncAtMs ?? this.lastSyncAtMs),
@@ -80,7 +103,7 @@ final syncControllerProvider = AsyncNotifierProvider<SyncController, SyncState>(
   SyncController.new,
 );
 
-/// 账号与云端同步控制器：服务端地址、托管开关、注册/登录/退出/注销、手动与自动同步。
+/// 账号与云端同步控制器：服务端地址、托管开关、注册/登录/账号资料、手动与自动同步。
 class SyncController extends AsyncNotifier<SyncState> {
   static const Duration autoSyncMinInterval = Duration(seconds: 60);
 
@@ -91,18 +114,34 @@ class SyncController extends AsyncNotifier<SyncState> {
   SyncApi get _api => ref.read(syncApiProvider);
 
   @override
-  Future<SyncState> build() async {
-    return _readState();
+  SyncState build() => _readState();
+
+  static SyncUser? _decodeUser(String? raw, String fallbackUsername) {
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final dynamic decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          return SyncUser.fromJson(decoded.cast<String, dynamic>());
+        }
+      } catch (_) {
+        // 缓存损坏时回退到用户名
+      }
+    }
+    return fallbackUsername.isEmpty
+        ? null
+        : SyncUser(id: '', username: fallbackUsername);
   }
 
   SyncState _readState() {
     final SharedPreferences p = _prefs;
     final String token = p.getString(kPrefSyncToken) ?? '';
     final String username = p.getString(kPrefSyncUsername) ?? '';
+    final SyncUser? user = _decodeUser(p.getString(kPrefSyncUser), username);
     return SyncState(
       enabled: p.getBool(kPrefSyncEnabled) ?? false,
       serverUrl: p.getString(kPrefSyncServerUrl) ?? '',
       username: username,
+      user: user,
       loggedIn: token.isNotEmpty && username.isNotEmpty,
       lastRev: p.getInt(kPrefSyncLastRev) ?? 0,
       lastSyncAtMs: p.getInt(kPrefSyncLastSyncAtMs),
@@ -117,21 +156,7 @@ class SyncController extends AsyncNotifier<SyncState> {
   }
 
   /// 规范化并校验服务端地址；不合法时返回 null。
-  static String? normalizeServerUrl(String raw) {
-    String v = raw.trim();
-    if (v.isEmpty) return null;
-    if (!v.startsWith('http://') && !v.startsWith('https://')) {
-      v = 'http://$v';
-    }
-    while (v.endsWith('/')) {
-      v = v.substring(0, v.length - 1);
-    }
-    final Uri? uri = Uri.tryParse(v);
-    if (uri == null || !uri.hasAuthority || uri.host.isEmpty) return null;
-    if (uri.scheme != 'http' && uri.scheme != 'https') return null;
-    if (uri.path.isNotEmpty && uri.path != '/') return null;
-    return '$uri'.replaceAll(RegExp(r'/$'), '');
-  }
+  static String? normalizeServerUrl(String raw) => normalizeServerBaseUrl(raw);
 
   SyncState _error(SyncState cur, String msg) {
     final SyncState next = cur.copyWith(busy: false, error: msg, clearMessage: true);
@@ -145,8 +170,38 @@ class SyncController extends AsyncNotifier<SyncState> {
     return next;
   }
 
+  Future<void> _persistUser(SyncUser user) async {
+    final SharedPreferences p = _prefs;
+    await p.setString(kPrefSyncUser, jsonEncode(user.toJson()));
+    await p.setString(kPrefSyncUsername, user.username);
+  }
+
+  /// 清理本地登录态与同步游标（不删除本机学习数据）。
+  Future<void> _clearAuth({bool clearSync = true}) async {
+    final SharedPreferences p = _prefs;
+    await p.remove(kPrefSyncToken);
+    await p.remove(kPrefSyncUsername);
+    await p.remove(kPrefSyncUser);
+    await p.setBool(kPrefSyncEnabled, false);
+    if (clearSync) await _service.clearLocalSyncState();
+  }
+
+  /// 令牌失效统一处理：清登录态，保留本机数据。
+  Future<void> _handleUnauthorized([String? hint]) async {
+    await _clearAuth();
+    _set(
+      _readState().copyWith(
+        busy: false,
+        error: hint ?? '登录已过期，请重新登录后再同步',
+        clearMessage: true,
+      ),
+    );
+  }
+
   // ------------------------------ 服务端地址 ------------------------------
 
+  /// 保存私有云服务端地址并自动做一次连通性检测。
+  /// 更换地址会清除当前登录态与同步游标（调用方应在有登录态时先向用户确认）。
   Future<void> saveServerUrl(String raw) async {
     final SyncState cur = _cur;
     if (cur.busy) return;
@@ -163,16 +218,31 @@ class SyncController extends AsyncNotifier<SyncState> {
     }
     // 更换服务端：旧令牌与同步元数据不再适用，需重新登录
     await _service.clearLocalSyncState();
+    await _clearAuth(clearSync: false);
     await p.setString(kPrefSyncServerUrl, url);
-    await p.remove(kPrefSyncToken);
-    await p.remove(kPrefSyncUsername);
-    await p.setBool(kPrefSyncEnabled, false);
-    final SyncState next = _readState().copyWith(
-      serverUrl: url,
-      message: '服务端地址已保存，请登录或注册账号',
-      clearError: true,
-    );
-    _set(next);
+    // 服务端地址变化可能改变离线资源清单来源，让下游重新解析并拉取
+    ref.invalidate(downloadsControllerProvider);
+    ref.invalidate(modelsControllerProvider);
+
+    SyncState next = _readState().copyWith(serverUrl: url);
+    _set(next.copyWith(busy: true, clearError: true, clearMessage: true));
+    try {
+      final SyncServerInfo info = await _api.health(url);
+      next = _cur.copyWith(serverInfo: info);
+      _ok(
+        next,
+        info.distReady
+            ? '服务端地址已保存，连接正常：${info.service} v${info.version}（资源目录就绪），请登录或注册账号'
+            : '服务端地址已保存，连接正常：${info.service} v${info.version}（仅账号与同步可用），请登录或注册账号',
+      );
+    } on SyncException catch (e) {
+      _error(
+        _cur,
+        '服务端地址已保存，但连接失败：${e.message}（可稍后点「测试连接」重试）',
+      );
+    } catch (e) {
+      _error(_cur, '服务端地址已保存，但连接失败：$e');
+    }
   }
 
   Future<void> testConnection() async {
@@ -187,7 +257,7 @@ class SyncController extends AsyncNotifier<SyncState> {
     try {
       final SyncServerInfo info = await _api.health(url);
       _ok(
-        _cur,
+        _cur.copyWith(serverInfo: info),
         info.distReady
             ? '服务端可用：${info.service} v${info.version}（资源目录就绪）'
             : '服务端可用：${info.service} v${info.version}（未挂载资源目录，仅账号与同步可用）',
@@ -224,11 +294,16 @@ class SyncController extends AsyncNotifier<SyncState> {
 
   // ------------------------------ 账号 ------------------------------
 
-  Future<bool> register(String username, String password) async {
-    return _auth(username, password, isRegister: true);
+  /// 注册新账号；[nickname] 留空时服务端默认使用用户名。
+  Future<bool> register(
+    String username,
+    String password, {
+    String? nickname,
+  }) {
+    return _auth(username, password, isRegister: true, nickname: nickname);
   }
 
-  Future<bool> login(String username, String password) async {
+  Future<bool> login(String username, String password) {
     return _auth(username, password, isRegister: false);
   }
 
@@ -236,6 +311,7 @@ class SyncController extends AsyncNotifier<SyncState> {
     String username,
     String password, {
     required bool isRegister,
+    String? nickname,
   }) async {
     final SyncState cur = _cur;
     if (cur.busy) return false;
@@ -251,16 +327,23 @@ class SyncController extends AsyncNotifier<SyncState> {
     _set(cur.copyWith(busy: true, clearError: true, clearMessage: true));
     try {
       final SyncAuthResult res = isRegister
-          ? await _api.register(cur.serverUrl, u, password)
+          ? await _api.register(
+              cur.serverUrl,
+              u,
+              password,
+              nickname: nickname,
+            )
           : await _api.login(cur.serverUrl, u, password);
-      final SharedPreferences p = _prefs;
+      final String oldUserId = cur.user?.id ?? '';
       // 切换账号时本地影子与游标必须重置，避免把上一个账号的同步状态带过去
-      if ((p.getString(kPrefSyncUsername) ?? '') != res.user.username) {
+      if (oldUserId != res.user.id &&
+          (oldUserId.isNotEmpty ||
+              cur.username.toLowerCase() != res.user.username.toLowerCase())) {
         await _service.clearLocalSyncState();
       }
-      await p.setString(kPrefSyncToken, res.token);
-      await p.setString(kPrefSyncUsername, res.user.username);
-      await p.setBool(kPrefSyncEnabled, true);
+      await _prefs.setString(kPrefSyncToken, res.token);
+      await _persistUser(res.user);
+      await _prefs.setBool(kPrefSyncEnabled, true);
       _set(
         _readState().copyWith(
           busy: false,
@@ -281,6 +364,79 @@ class SyncController extends AsyncNotifier<SyncState> {
     }
   }
 
+  /// 从服务端刷新账号资料（跨设备修改昵称/头像后对齐）。
+  Future<bool> refreshProfile({bool silent = true}) async {
+    final SyncState cur = _cur;
+    if (cur.busy || !cur.loggedIn) return false;
+    final String token = _prefs.getString(kPrefSyncToken) ?? '';
+    if (token.isEmpty) return false;
+    try {
+      final SyncUser fresh = await _api.me(cur.serverUrl, token);
+      await _persistUser(fresh);
+      if (!ref.mounted) return true;
+      _set(_readState().copyWith(clearMessage: silent, clearError: silent));
+      return true;
+    } on SyncException catch (e) {
+      if (e.isUnauthorized) {
+        await _handleUnauthorized();
+      } else if (!silent) {
+        _error(_cur, '刷新资料失败：${e.message}');
+      }
+      return false;
+    } catch (e) {
+      if (!silent) _error(_cur, '刷新资料失败：$e');
+      return false;
+    }
+  }
+
+  /// 更新云端账号昵称与/或头像（头像为压缩后的 JPEG/PNG/WebP data URL）。
+  Future<bool> updateProfile({
+    String? nickname,
+    String? avatarDataUrl,
+    bool clearAvatar = false,
+  }) async {
+    final SyncState cur = _cur;
+    if (cur.busy) return false;
+    if (!cur.loggedIn) {
+      _error(cur, '请先登录');
+      return false;
+    }
+    final String token = _prefs.getString(kPrefSyncToken) ?? '';
+    if (token.isEmpty) {
+      _error(cur, '请先登录');
+      return false;
+    }
+    _set(cur.copyWith(busy: true, clearError: true, clearMessage: true));
+    try {
+      final SyncUser fresh = await _api.updateProfile(
+        cur.serverUrl,
+        token,
+        nickname: nickname,
+        avatarDataUrl: avatarDataUrl,
+        clearAvatar: clearAvatar,
+      );
+      await _persistUser(fresh);
+      _set(
+        _readState().copyWith(
+          busy: false,
+          message: '个人资料已保存到云端',
+          clearError: true,
+        ),
+      );
+      return true;
+    } on SyncException catch (e) {
+      if (e.isUnauthorized) {
+        await _handleUnauthorized();
+      } else {
+        _error(_cur, e.message);
+      }
+      return false;
+    } catch (e) {
+      _error(_cur, '保存资料失败：$e');
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     final SyncState cur = _cur;
     if (cur.busy) return;
@@ -293,11 +449,7 @@ class SyncController extends AsyncNotifier<SyncState> {
         // 服务端不可达也允许本地退出
       }
     }
-    final SharedPreferences p = _prefs;
-    await p.remove(kPrefSyncToken);
-    await p.remove(kPrefSyncUsername);
-    await p.setBool(kPrefSyncEnabled, false);
-    await _service.clearLocalSyncState();
+    await _clearAuth();
     _set(
       _readState().copyWith(
         busy: false,
@@ -323,17 +475,17 @@ class SyncController extends AsyncNotifier<SyncState> {
     try {
       await _api.deleteAccount(cur.serverUrl, token, password);
     } on SyncException catch (e) {
-      _error(_cur, e.message);
+      if (e.isUnauthorized) {
+        await _handleUnauthorized();
+      } else {
+        _error(_cur, e.message);
+      }
       return false;
     } catch (e) {
       _error(_cur, '注销失败：$e');
       return false;
     }
-    final SharedPreferences p = _prefs;
-    await p.remove(kPrefSyncToken);
-    await p.remove(kPrefSyncUsername);
-    await p.setBool(kPrefSyncEnabled, false);
-    await _service.clearLocalSyncState();
+    await _clearAuth();
     _set(
       _readState().copyWith(
         busy: false,
@@ -381,17 +533,7 @@ class SyncController extends AsyncNotifier<SyncState> {
       await p.setInt(kPrefSyncLastSyncAtMs, sum.syncedAtMs);
     } on SyncException catch (e) {
       if (e.isUnauthorized) {
-        // 令牌失效：清除本地登录态，保留本机数据
-        final SharedPreferences p = _prefs;
-        await p.remove(kPrefSyncToken);
-        await p.remove(kPrefSyncUsername);
-        await p.setBool(kPrefSyncEnabled, false);
-        _set(
-          _readState().copyWith(
-            busy: false,
-            error: '登录已过期，请重新登录后再同步',
-          ),
-        );
+        await _handleUnauthorized();
         return;
       }
       if (silent) {
@@ -419,5 +561,14 @@ class SyncController extends AsyncNotifier<SyncState> {
       return;
     }
     await syncNow(silent: true);
+  }
+}
+
+/// 读取当前会话令牌（供需要附带 Bearer 头的云端头像展示使用）。
+String readSyncToken(WidgetRef ref) {
+  try {
+    return ref.read(sharedPreferencesProvider).getString(kPrefSyncToken) ?? '';
+  } catch (_) {
+    return '';
   }
 }

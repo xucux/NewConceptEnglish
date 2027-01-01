@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../sync/application/sync_controller.dart';
+import '../application/avatar_picker.dart';
 import '../application/local_profile.dart';
+import 'avatar_image.dart';
+import 'profile_edit_dialog.dart';
 
-/// 我的 Tab：本地账户（SVG 头像 + 昵称）+ 一级菜单（单词本 / 学习统计 / 数据备份与恢复 / 设置）。
+/// 我的 Tab：账户头像 + 昵称（登录后取云端资料，未登录取本地资料）+ 一级菜单。
 class MePage extends ConsumerWidget {
   const MePage({super.key});
 
@@ -15,9 +17,14 @@ class MePage extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final LocalProfile profile = ref.watch(localProfileProvider);
     final SyncState? sync = ref.watch(syncControllerProvider).value;
-    final String accountBadge = (sync != null && sync.loggedIn && sync.enabled)
-        ? '云端托管 · ${sync.username}'
+    final bool cloud = sync != null && sync.loggedIn;
+    final String displayName = cloud ? sync.displayName : profile.nickname;
+    final String accountBadge = cloud
+        ? (sync.enabled
+              ? '云端账号 · ${sync.username}'
+              : '云端账号（托管已关闭）· ${sync.username}')
         : '本地账户 · 数据仅保存在本机';
+    final String token = readSyncToken(ref);
 
     return Scaffold(
       body: SafeArea(
@@ -32,9 +39,17 @@ class MePage extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             _ProfileCard(
-              profile: profile,
+              name: displayName,
               badge: accountBadge,
-              onEdit: () => _editNickname(context, ref, profile.nickname),
+              avatar: AvatarImage(
+                key: const ValueKey<String>('me-avatar'),
+                cloudUrl: cloud ? sync.user?.avatarUrl(sync.serverUrl) : null,
+                token: token,
+                localDataUrl: profile.avatarDataUrl,
+                size: 64,
+                semanticLabel: cloud ? '云端账号头像' : '本地账户头像',
+              ),
+              onEdit: () => _editProfile(context, ref),
             ),
             const SizedBox(height: 16),
             const Card(
@@ -64,7 +79,7 @@ class MePage extends ConsumerWidget {
                   _EntryTile(
                     icon: Icons.cloud_outlined,
                     title: '账号与同步',
-                    subtitle: '可选：开启服务端托管，跨设备同步学习数据',
+                    subtitle: '可选：配置私有云服务端，注册登录并同步学习数据',
                     route: '/sync',
                   ),
                   Divider(),
@@ -79,7 +94,8 @@ class MePage extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              '学习记录、录音与反馈默认仅保存在本机；开启「账号与同步」后可同步到自建服务器。模型不随安装包分发。',
+              '学习记录、录音与反馈默认仅保存在本机；开启「账号与同步」后可同步到自建服务器，'
+              '头像与昵称随云端账号一起保存。',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -91,79 +107,60 @@ class MePage extends ConsumerWidget {
     );
   }
 
-  Future<void> _editNickname(
-    BuildContext context,
-    WidgetRef ref,
-    String current,
-  ) async {
-    final String? result = await showDialog<String>(
+  Future<void> _editProfile(BuildContext context, WidgetRef ref) async {
+    final LocalProfile local = ref.read(localProfileProvider);
+    final SyncState? sync = ref.read(syncControllerProvider).value;
+    final bool cloud = sync != null && sync.loggedIn;
+    final String token = readSyncToken(ref);
+    final ProfileEditResult? result = await showProfileEditDialog(
       context: context,
-      builder: (BuildContext ctx) => _NicknameDialog(initial: current),
-    );
-    if (result != null) {
-      await ref.read(localProfileProvider.notifier).setNickname(result);
-    }
-  }
-}
-
-class _NicknameDialog extends StatefulWidget {
-  const _NicknameDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_NicknameDialog> createState() => _NicknameDialogState();
-}
-
-class _NicknameDialogState extends State<_NicknameDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initial,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('编辑本地账户昵称'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLength: 20,
-        decoration: const InputDecoration(
-          labelText: '昵称',
-          hintText: '例如：英语学习者',
-          border: OutlineInputBorder(),
-        ),
-        onSubmitted: (String v) => Navigator.of(context).pop(v),
+      title: cloud ? '编辑云端账号资料' : '编辑本地账户昵称',
+      initialNickname: cloud ? sync.displayName : local.nickname,
+      cloud: cloud,
+      avatarPreview: AvatarImage(
+        cloudUrl: cloud ? sync.user?.avatarUrl(sync.serverUrl) : null,
+        token: token,
+        localDataUrl: local.avatarDataUrl,
+        size: 64,
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('保存'),
-        ),
-      ],
+      pickAvatar: pickAvatarDataUrl,
     );
+    if (result == null || !context.mounted) return;
+    if (cloud) {
+      final bool ok = await ref.read(syncControllerProvider.notifier).updateProfile(
+            nickname: result.nickname.isEmpty ? null : result.nickname,
+            avatarDataUrl: result.avatarDataUrl,
+            clearAvatar: result.clearAvatar,
+          );
+      if (!ok && context.mounted) {
+        final String? err = ref.read(syncControllerProvider).value?.error;
+        if (err != null) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(err)));
+        }
+      }
+      return;
+    }
+    final LocalProfileController ctrl = ref.read(localProfileProvider.notifier);
+    await ctrl.setNickname(result.nickname);
+    if (result.avatarDataUrl != null || result.clearAvatar) {
+      await ctrl.setAvatar(result.avatarDataUrl);
+    }
   }
 }
 
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({
-    required this.profile,
+    required this.name,
     required this.badge,
+    required this.avatar,
     required this.onEdit,
   });
 
-  final LocalProfile profile;
+  final String name;
   final String badge;
+  final Widget avatar;
   final VoidCallback onEdit;
 
   @override
@@ -175,25 +172,7 @@ class _ProfileCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: scheme.primary.withValues(alpha: 0.35),
-                  width: 2,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: SvgPicture.asset(
-                'assets/avatar/local_avatar.svg',
-                width: 64,
-                height: 64,
-                semanticsLabel: '本地账户头像',
-                fit: BoxFit.cover,
-              ),
-            ),
+            avatar,
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -203,7 +182,7 @@ class _ProfileCard extends StatelessWidget {
                     children: <Widget>[
                       Flexible(
                         child: Text(
-                          profile.nickname,
+                          name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -213,6 +192,7 @@ class _ProfileCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       IconButton(
+                        key: const ValueKey<String>('me-edit-profile'),
                         tooltip: '修改昵称',
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit_outlined, size: 18),
@@ -291,5 +271,3 @@ class _EntryTile extends StatelessWidget {
     );
   }
 }
-
-

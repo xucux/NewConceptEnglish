@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:english_learn/core/db/database.dart';
@@ -24,9 +26,52 @@ void main() {
 
       final String username =
           'e2e_${DateTime.now().millisecondsSinceEpoch % 100000000}';
-      final SyncAuthResult reg = await api.register(baseUrl, username, 'pass1234');
+      final SyncAuthResult reg = await api.register(
+        baseUrl,
+        username,
+        'pass1234',
+        nickname: '端到端测试用户',
+      );
       expect(reg.token, isNotEmpty);
       expect(reg.user.username, username);
+      expect(reg.user.nickname, '端到端测试用户');
+      expect(reg.user.hasAvatar, isFalse);
+
+      // 账号资料：改昵称 + 上传 PNG 头像 + 读回头像
+      const String pngDataUrl =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      final SyncUser updated = await api.updateProfile(
+        baseUrl,
+        reg.token,
+        nickname: '云端小明',
+        avatarDataUrl: pngDataUrl,
+      );
+      expect(updated.nickname, '云端小明');
+      expect(updated.avatarVersion, greaterThan(0));
+      expect(updated.avatarUrl(baseUrl), isNotNull);
+      final SyncUser fresh = await api.me(baseUrl, reg.token);
+      expect(fresh.nickname, '云端小明');
+      expect(fresh.avatarVersion, updated.avatarVersion);
+      final SyncAuthResult relogin = await api.login(baseUrl, username, 'pass1234');
+      expect(relogin.user.nickname, '云端小明');
+      expect(relogin.user.avatarVersion, updated.avatarVersion);
+      // 实际拉取头像二进制（带 Bearer 令牌）
+      final HttpClientRequest req = await HttpClient().getUrl(
+        Uri.parse(updated.avatarUrl(baseUrl)!),
+      );
+      req.headers.set('Authorization', 'Bearer ${reg.token}');
+      final HttpClientResponse imgResp = await req.close();
+      final Uint8List imgBytes = await imgResp.fold<Uint8List>(
+        Uint8List(0),
+        (Uint8List acc, List<int> chunk) =>
+            Uint8List.fromList(<int>[...acc, ...chunk]),
+      );
+      expect(imgResp.statusCode, 200);
+      expect(imgResp.headers.value('content-type'), 'image/png');
+      expect(
+        imgBytes,
+        base64Decode(pngDataUrl.substring(pngDataUrl.indexOf(',') + 1)),
+      );
 
       // 设备 A：本机写入一条单词本 + 一条学习进度，推送
       SharedPreferences.setMockInitialValues(<String, Object>{});

@@ -92,8 +92,13 @@ GoRouter createAppRouter({String initialLocation = '/books'}) {
       GoRoute(
         path: '/downloads',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (BuildContext context, GoRouterState state) =>
-            const DownloadsPage(),
+        builder: (BuildContext context, GoRouterState state) => DownloadsPage(
+          initialTab: switch (state.uri.queryParameters['tab']) {
+            'downloads' => 1,
+            'local' => 2,
+            _ => 0,
+          },
+        ),
       ),
       // 课文页：全屏（盖住底部 Tab）；支持 ?tab=sentences|words|practice 与 ?autoplay=1
       GoRoute(

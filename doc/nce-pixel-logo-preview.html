@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>新概念英语学习 · 像素风 Logo 预览</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 24px 56px;
+    font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef2f8; color: #16223c;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: .5px; }
+  .sub { margin: 0 0 28px; color: #5b6a85; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    border-radius: 18px; padding: 26px; border: 1px solid rgba(30,58,138,.12);
+    background: #fff; box-shadow: 0 8px 24px rgba(16,31,74,.06);
+  }
+  .card.dark { background: #0b142e; color: #dbe7ff; border-color: #1e3a8a; }
+  .card h2 { margin: 0 0 16px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+  .hero { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
+  .hero img { width: 160px; height: 160px; filter: drop-shadow(0 10px 18px rgba(16,31,74,.18)); }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .lockup img { width: 56px; height: 56px; }
+  .lockup .t1 { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+  .lockup .t2 { font-size: 11px; letter-spacing: .28em; opacity: .65; margin-top: 2px; }
+  .sizes { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .sz { text-align: center; }
+  .sz span { display: block; margin-top: 8px; font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
+  .masks { display: flex; align-items: center; gap: 22px; }
+  .mask { display: grid; place-items: center; background: #2563eb; }
+  .mask.round { width: 112px; height: 112px; border-radius: 50%; }
+  .mask.squircle { width: 112px; height: 112px; border-radius: 26px; }
+  .mask img { width: 88px; height: 88px; }
+  .palette { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { display: flex; align-items: center; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chip i { width: 18px; height: 18px; display: inline-block; border: 1px solid rgba(0,0,0,.12); image-rendering: pixelated; }
+  .note { margin-top: 22px; font-size: 12px; color: #5b6a85; }
+  .card.dark .note, .card.dark .sub { color: #9fb4d8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>新概念英语学习 · 像素风 Logo</h1>
+  <p class="sub">平滑 SVG 圆角外框 + 64×64 像素内芯（N · 展开的书本 · 灵感星芒）</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>浅色背景</h2>
+      <div class="hero"><img src="nce-pixel-logo.svg" alt="像素 Logo" />
+        <div class="lockup"><img src="nce-pixel-logo.svg" alt="" />
+          <div><div class="t1">新概念英语</div><div class="t2">NEW CONCEPT ENGLISH</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card dark">
+      <h2>深色背景</h2>
+      <div class="hero"><img src="nce-pixel-logo.svg" alt="像素 Logo" />
+        <div class="lockup"><img src="nce-pixel-logo.svg" alt="" />
+          <div><div class="t1">新概念英语</div><div class="t2">NEW CONCEPT ENGLISH</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>小尺寸可读性</h2>
+      <div class="sizes">
+        <div class="sz"><img src="nce-pixel-logo.svg" width="96" height="96" alt="" /><span>96 px</span></div>
+        <div class="sz"><img src="nce-pixel-logo.svg" width="64" height="64" alt="" /><span>64 px</span></div>
+        <div class="sz"><img src="nce-pixel-logo.svg" width="48" height="48" alt="" /><span>48 px</span></div>
+        <div class="sz"><img src="nce-pixel-logo.svg" width="32" height="32" alt="" /><span>32 px</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Android 图标遮罩模拟</h2>
+      <div class="masks">
+        <div class="mask round"><img src="nce-pixel-logo.svg" alt="" /></div>
+        <div class="mask squircle"><img src="nce-pixel-logo.svg" alt="" /></div>
+      </div>
+      <p class="note">外轮廓为阶梯状像素圆角，放入圆形/圆角方形遮罩时四周留白均匀。</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>配色</h2>
+    <div class="palette">
+      <span class="chip"><i style="background:#101F4A"></i>#101F4A 底板</span>
+      <span class="chip"><i style="background:#1B346F"></i>#1B346F 内描边</span>
+      <span class="chip"><i style="background:#93C5FD"></i>#93C5FD 镜面高光</span>
+      <span class="chip"><i style="background:#60A5FA"></i>#60A5FA 高光/字纹</span>
+      <span class="chip"><i style="background:#3B82F6"></i>#3B82F6 主蓝</span>
+      <span class="chip"><i style="background:#1D4ED8"></i>#1D4ED8 暗部</span>
+      <span class="chip"><i style="background:#DBEAFE"></i>#DBEAFE 书页亮部</span>
+      <span class="chip"><i style="background:#93C5FD"></i>#93C5FD 书页主体</span>
+      <span class="chip"><i style="background:#1E40AF"></i>#1E40AF 书脊/阴影</span>
+      <span class="chip"><i style="background:#FBBF24"></i>#FBBF24 星芒</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

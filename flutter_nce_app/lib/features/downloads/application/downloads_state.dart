@@ -1,4 +1,5 @@
 import '../../../core/constants.dart';
+import '../../../core/network/resource_source.dart';
 import '../../../core/storage/pack_models.dart';
 
 const Object _unset = Object();
@@ -95,6 +96,9 @@ class InstalledPackInfo {
 class DownloadsState {
   const DownloadsState({
     this.manifestUrl = kDefaultManifestUrl,
+    this.sourceMode = ResourceSourceMode.custom,
+    this.syncServerUrl = '',
+    this.customManifestUrl = kDefaultManifestUrl,
     this.manifest,
     this.loadingManifest = false,
     this.manifestError,
@@ -105,7 +109,11 @@ class DownloadsState {
     this.message,
   });
 
+  /// 当前生效的 manifest.json 地址。
   final String manifestUrl;
+  final ResourceSourceMode sourceMode;
+  final String syncServerUrl;
+  final String customManifestUrl;
   final PackManifest? manifest;
   final bool loadingManifest;
   final String? manifestError;
@@ -114,6 +122,9 @@ class DownloadsState {
   final bool importing;
   final String? importingName;
   final String? message;
+
+  bool get usingSyncServer =>
+      sourceMode == ResourceSourceMode.syncServer && syncServerUrl.isNotEmpty;
 
   InstalledPackInfo? installedOf(int bookId) {
     for (final InstalledPackInfo p in installed) {
@@ -124,6 +135,9 @@ class DownloadsState {
 
   DownloadsState copyWith({
     String? manifestUrl,
+    ResourceSourceMode? sourceMode,
+    String? syncServerUrl,
+    String? customManifestUrl,
     Object? manifest = _unset,
     bool? loadingManifest,
     Object? manifestError = _unset,
@@ -134,6 +148,9 @@ class DownloadsState {
     Object? message = _unset,
   }) => DownloadsState(
     manifestUrl: manifestUrl ?? this.manifestUrl,
+    sourceMode: sourceMode ?? this.sourceMode,
+    syncServerUrl: syncServerUrl ?? this.syncServerUrl,
+    customManifestUrl: customManifestUrl ?? this.customManifestUrl,
     manifest: identical(manifest, _unset)
         ? this.manifest
         : manifest as PackManifest?,

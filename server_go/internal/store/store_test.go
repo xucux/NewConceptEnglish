@@ -19,7 +19,7 @@ func newTestStore(t *testing.T) *Store {
 func TestRegisterLoginAndSession(t *testing.T) {
 	s := newTestStore(t)
 
-	u, err := s.Register("Alice_01", "secret123")
+	u, err := s.Register("Alice_01", "secret123", "")
 	if err != nil {
 		t.Fatalf("register: %v", err)
 	}
@@ -29,15 +29,15 @@ func TestRegisterLoginAndSession(t *testing.T) {
 	if u.PasswordHash == "secret123" {
 		t.Fatal("password must be hashed")
 	}
-	if _, err := s.Register("alice_01", "another1"); !errors.Is(err, ErrUserExists) {
+	if _, err := s.Register("alice_01", "another1", ""); !errors.Is(err, ErrUserExists) {
 		t.Fatalf("want ErrUserExists, got %v", err)
 	}
 	for _, bad := range []string{"ab", "a b c", "中文名字", "has-dash", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"} {
-		if _, err := s.Register(bad, "secret123"); !errors.Is(err, ErrInvalidUsername) {
+		if _, err := s.Register(bad, "secret123", ""); !errors.Is(err, ErrInvalidUsername) {
 			t.Fatalf("username %q: want ErrInvalidUsername, got %v", bad, err)
 		}
 	}
-	if _, err := s.Register("bob", "123"); !errors.Is(err, ErrInvalidPasswordFmt) {
+	if _, err := s.Register("bob", "123", ""); !errors.Is(err, ErrInvalidPasswordFmt) {
 		t.Fatalf("want ErrInvalidPasswordFmt, got %v", err)
 	}
 
@@ -73,8 +73,8 @@ func TestRegisterLoginAndSession(t *testing.T) {
 
 func TestPushPullAndLWW(t *testing.T) {
 	s := newTestStore(t)
-	u1, _ := s.Register("user_one", "secret123")
-	u2, _ := s.Register("user_two", "secret123")
+	u1, _ := s.Register("user_one", "secret123", "")
+	u2, _ := s.Register("user_two", "secret123", "")
 
 	// 用户 1 推两条记录
 	res, rev, err := s.Push(u1.ID, []SyncRecord{
@@ -193,7 +193,7 @@ func TestValidateChange(t *testing.T) {
 
 func TestDeleteUserRemovesEverything(t *testing.T) {
 	s := newTestStore(t)
-	u, _ := s.Register("carol", "secret123")
+	u, _ := s.Register("carol", "secret123", "")
 	token, _ := s.CreateSession(u.ID)
 	if _, _, err := s.Push(u.ID, []SyncRecord{{Table: "wordbook", Key: "a", Data: []byte(`{"a":1}`), UpdatedAtMs: 1}}); err != nil {
 		t.Fatalf("push: %v", err)
@@ -211,7 +211,7 @@ func TestDeleteUserRemovesEverything(t *testing.T) {
 		t.Fatalf("user should be removed: %v", err)
 	}
 	// 同名可重新注册
-	if _, err := s.Register("carol", "newpass1"); err != nil {
+	if _, err := s.Register("carol", "newpass1", ""); err != nil {
 		t.Fatalf("re-register: %v", err)
 	}
 }
@@ -223,7 +223,7 @@ func TestPersistenceAcrossReopen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	u, _ := s1.Register("dave", "secret123")
+	u, _ := s1.Register("dave", "secret123", "")
 	token, _ := s1.CreateSession(u.ID)
 	if _, _, err := s1.Push(u.ID, []SyncRecord{{Table: "wordbook", Key: "k", Data: []byte(`{"v":1}`), UpdatedAtMs: 10}}); err != nil {
 		t.Fatalf("push: %v", err)
@@ -241,5 +241,55 @@ func TestPersistenceAcrossReopen(t *testing.T) {
 	changes, _, _, _, err := s2.Pull(u.ID, 0, 10)
 	if err != nil || len(changes) != 1 {
 		t.Fatalf("data should persist: %+v %v", changes, err)
+	}
+}
+
+func TestProfileNicknameAndAvatar(t *testing.T) {
+	s := newTestStore(t)
+	u, err := s.Register("alice", "secret123", "  小 明  ")
+	if err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	if u.Nickname != "小 明" || u.AvatarVersion != 0 {
+		t.Fatalf("unexpected profile: %+v", u)
+	}
+	defaultU, err := s.Register("bob", "secret123", " ")
+	if err != nil || defaultU.Nickname != "bob" {
+		t.Fatalf("default nickname: %+v %v", defaultU, err)
+	}
+	if _, err := NormalizeNickname("a\nb"); !errors.Is(err, ErrInvalidNickname) {
+		t.Fatalf("control char should be rejected: %v", err)
+	}
+
+	name := "新昵称"
+	got, err := s.UpdateProfile(u.ID, &name, nil)
+	if err != nil || got.Nickname != "新昵称" || got.AvatarVersion != 0 {
+		t.Fatalf("update nickname: %+v %v", got, err)
+	}
+	got, err = s.UpdateProfile(u.ID, nil, &Avatar{ContentType: "image/jpeg", Data: []byte{0xff, 0xd8, 0xff}})
+	if err != nil || got.Nickname != "新昵称" || got.AvatarVersion == 0 {
+		t.Fatalf("set avatar: %+v %v", got, err)
+	}
+	av, err := s.Avatar(u.ID)
+	if err != nil || string(av.Data) != "\xff\xd8\xff" {
+		t.Fatalf("avatar read: %+v %v", av, err)
+	}
+	v1 := got.AvatarVersion
+	got, err = s.UpdateProfile(u.ID, nil, &Avatar{})
+	if err != nil || got.AvatarVersion != 0 {
+		t.Fatalf("clear avatar: %+v %v", got, err)
+	}
+	if _, err := s.Avatar(u.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("avatar should be gone: %v", err)
+	}
+	got, err = s.UpdateProfile(u.ID, nil, &Avatar{ContentType: "image/png", Data: []byte{0x89, 'P'}})
+	if err != nil || got.AvatarVersion <= v1 {
+		t.Fatalf("avatar version should be monotonic: %d <= %d", got.AvatarVersion, v1)
+	}
+	if err := s.DeleteUser(u.ID, "secret123"); err != nil {
+		t.Fatalf("delete user: %v", err)
+	}
+	if _, err := s.Avatar(u.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("avatar should be deleted with user: %v", err)
 	}
 }
