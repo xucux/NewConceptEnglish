@@ -2,7 +2,7 @@ name: english_learn
 description: "新概念英语学习 App"
 license: Apache-2.0
 publish_to: 'none'
-version: 0.3.2+5
+version: 0.3.3+6
 
 environment:
   sdk: ^3.12.2
