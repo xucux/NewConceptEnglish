@@ -1,0 +1,3975 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-29T11:41:55Z",
+ "summary": {
+  "note": "参考句首由 20 课音频的 10ms 帧能量跃变点（声学 onset）自动标注，独立于 ASR 对齐；golden_set.json 可人工修正 referenceStartMs 后 --report-only 重算。",
+  "lessons": 20,
+  "sentences": 608,
+  "p50Ms": 24.0,
+  "p95Ms": 71.3,
+  "meanMs": 29.7,
+  "byVoice": {
+   "us": {
+    "sentences": 320,
+    "p50Ms": 24.0,
+    "p95Ms": 78.1
+   },
+   "uk": {
+    "sentences": 288,
+    "p50Ms": 22.0,
+    "p95Ms": 52.0
+   }
+  },
+  "pass": true
+ },
+ "lessons": [
+  {
+   "bookId": 1,
+   "lessonId": 1,
+   "title": "Excuse Me!",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 690,
+       "alignedStartMs": 680,
+       "errorMs": -10
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2790,
+       "alignedStartMs": 2760,
+       "errorMs": -30
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 5670,
+       "alignedStartMs": 5640,
+       "errorMs": -30
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 10740,
+       "alignedStartMs": 10728,
+       "errorMs": -12
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 15190,
+       "alignedStartMs": 15176,
+       "errorMs": -14
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 16730,
+       "alignedStartMs": 16712,
+       "errorMs": -18
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 18330,
+       "alignedStartMs": 18312,
+       "errorMs": -18
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 21560,
+       "alignedStartMs": 21608,
+       "errorMs": 48
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 23240,
+       "alignedStartMs": 23240,
+       "errorMs": 0
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 26820,
+       "alignedStartMs": 26792,
+       "errorMs": -28
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 29610,
+       "alignedStartMs": 29576,
+       "errorMs": -34
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1570,
+       "alignedStartMs": 1576,
+       "errorMs": 6
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3250,
+       "alignedStartMs": 3240,
+       "errorMs": -10
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 5350,
+       "alignedStartMs": 5352,
+       "errorMs": 2
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 11040,
+       "alignedStartMs": 11016,
+       "errorMs": -24
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 15340,
+       "alignedStartMs": 15304,
+       "errorMs": -36
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 16920,
+       "alignedStartMs": 16904,
+       "errorMs": -16
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 18430,
+       "alignedStartMs": 18408,
+       "errorMs": -22
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 21580,
+       "alignedStartMs": 21544,
+       "errorMs": -36
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 23240,
+       "alignedStartMs": 23208,
+       "errorMs": -32
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 26380,
+       "alignedStartMs": 26408,
+       "errorMs": 28
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 1,
+   "lessonId": 19,
+   "title": "Making a Bookcase",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 620,
+       "alignedStartMs": 584,
+       "errorMs": -36
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3110,
+       "alignedStartMs": 3080,
+       "errorMs": -30
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 6180,
+       "alignedStartMs": 6152,
+       "errorMs": -28
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 20780,
+       "alignedStartMs": 20744,
+       "errorMs": -36
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 23300,
+       "alignedStartMs": 23304,
+       "errorMs": 4
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 26860,
+       "alignedStartMs": 26856,
+       "errorMs": -4
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 30890,
+       "alignedStartMs": 30952,
+       "errorMs": 62
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 32700,
+       "alignedStartMs": 32776,
+       "errorMs": 76
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 34200,
+       "alignedStartMs": 34184,
+       "errorMs": -16
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 36620,
+       "alignedStartMs": 36616,
+       "errorMs": -4
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 39060,
+       "alignedStartMs": 39016,
+       "errorMs": -44
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 40680,
+       "alignedStartMs": 40648,
+       "errorMs": -32
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 47910,
+       "alignedStartMs": 47912,
+       "errorMs": 2
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 51180,
+       "alignedStartMs": 51176,
+       "errorMs": -4
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 59350,
+       "alignedStartMs": 59528,
+       "errorMs": 178
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 61050,
+       "alignedStartMs": 61064,
+       "errorMs": 14
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 64030,
+       "alignedStartMs": 64008,
+       "errorMs": -22
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 67170,
+       "alignedStartMs": 67176,
+       "errorMs": 6
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1580,
+       "alignedStartMs": 1544,
+       "errorMs": -36
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 4570,
+       "alignedStartMs": 4616,
+       "errorMs": 46
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 8100,
+       "alignedStartMs": 8104,
+       "errorMs": 4
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 14330,
+       "alignedStartMs": 14376,
+       "errorMs": 46
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 19920,
+       "alignedStartMs": 19880,
+       "errorMs": -40
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 22830,
+       "alignedStartMs": 22856,
+       "errorMs": 26
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 30470,
+       "alignedStartMs": 30440,
+       "errorMs": -30
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 35190,
+       "alignedStartMs": 35176,
+       "errorMs": -14
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 37180,
+       "alignedStartMs": 37192,
+       "errorMs": 12
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 39330,
+       "alignedStartMs": 39304,
+       "errorMs": -26
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 42290,
+       "alignedStartMs": 42344,
+       "errorMs": 54
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 45880,
+       "alignedStartMs": 45864,
+       "errorMs": -16
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 48000,
+       "alignedStartMs": 47976,
+       "errorMs": -24
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 59860,
+       "alignedStartMs": 59912,
+       "errorMs": 52
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 68350,
+       "alignedStartMs": 68360,
+       "errorMs": 10
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 74120,
+       "alignedStartMs": 74088,
+       "errorMs": -32
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 77750,
+       "alignedStartMs": 77736,
+       "errorMs": -14
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 1,
+   "lessonId": 37,
+   "title": "The Way to King Street",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 780,
+       "alignedStartMs": 808,
+       "errorMs": 28
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3330,
+       "alignedStartMs": 3400,
+       "errorMs": 70
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 6960,
+       "alignedStartMs": 6952,
+       "errorMs": -8
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 12540,
+       "alignedStartMs": 12616,
+       "errorMs": 76
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 18800,
+       "alignedStartMs": 18792,
+       "errorMs": -8
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 23680,
+       "alignedStartMs": 23688,
+       "errorMs": 8
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 30540,
+       "alignedStartMs": 30536,
+       "errorMs": -4
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 41900,
+       "alignedStartMs": 41864,
+       "errorMs": -36
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 45270,
+       "alignedStartMs": 45288,
+       "errorMs": 18
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 51180,
+       "alignedStartMs": 51144,
+       "errorMs": -36
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 54780,
+       "alignedStartMs": 54792,
+       "errorMs": 12
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 58680,
+       "alignedStartMs": 58632,
+       "errorMs": -48
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 61290,
+       "alignedStartMs": 61288,
+       "errorMs": -2
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 64240,
+       "alignedStartMs": 64296,
+       "errorMs": 56
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 72000,
+       "alignedStartMs": 71976,
+       "errorMs": -24
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 76900,
+       "alignedStartMs": 76872,
+       "errorMs": -28
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 81240,
+       "alignedStartMs": 81256,
+       "errorMs": 16
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 84860,
+       "alignedStartMs": 84840,
+       "errorMs": -20
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1590,
+       "alignedStartMs": 1576,
+       "errorMs": -14
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 4350,
+       "alignedStartMs": 4328,
+       "errorMs": -22
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 7660,
+       "alignedStartMs": 7656,
+       "errorMs": -4
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 18860,
+       "alignedStartMs": 18856,
+       "errorMs": -4
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 28470,
+       "alignedStartMs": 28488,
+       "errorMs": 18
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 38050,
+       "alignedStartMs": 38024,
+       "errorMs": -26
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 41420,
+       "alignedStartMs": 41448,
+       "errorMs": 28
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 49450,
+       "alignedStartMs": 49416,
+       "errorMs": -34
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 52770,
+       "alignedStartMs": 52744,
+       "errorMs": -26
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 55150,
+       "alignedStartMs": 55112,
+       "errorMs": -38
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 72670,
+       "alignedStartMs": 72648,
+       "errorMs": -22
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 77460,
+       "alignedStartMs": 77448,
+       "errorMs": -12
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 1,
+   "lessonId": 54,
+   "title": "It's Too Small.",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 760,
+       "alignedStartMs": 776,
+       "errorMs": 16
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 7410,
+       "alignedStartMs": 7400,
+       "errorMs": -10
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 13430,
+       "alignedStartMs": 13480,
+       "errorMs": 50
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 33390,
+       "alignedStartMs": 33352,
+       "errorMs": -38
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 35860,
+       "alignedStartMs": 35816,
+       "errorMs": -44
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 38450,
+       "alignedStartMs": 38600,
+       "errorMs": 150
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 41070,
+       "alignedStartMs": 41064,
+       "errorMs": -6
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 44740,
+       "alignedStartMs": 44744,
+       "errorMs": 4
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 47730,
+       "alignedStartMs": 47720,
+       "errorMs": -10
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 57990,
+       "alignedStartMs": 57928,
+       "errorMs": -62
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 66300,
+       "alignedStartMs": 66280,
+       "errorMs": -20
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 70110,
+       "alignedStartMs": 70088,
+       "errorMs": -22
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 74830,
+       "alignedStartMs": 74856,
+       "errorMs": 26
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 79450,
+       "alignedStartMs": 79432,
+       "errorMs": -18
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 92620,
+       "alignedStartMs": 92648,
+       "errorMs": 28
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1580,
+       "alignedStartMs": 1576,
+       "errorMs": -4
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2870,
+       "alignedStartMs": 3166,
+       "errorMs": 296
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 8290,
+       "alignedStartMs": 8264,
+       "errorMs": -26
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 25910,
+       "alignedStartMs": 25896,
+       "errorMs": -14
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 34370,
+       "alignedStartMs": 34344,
+       "errorMs": -26
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 38150,
+       "alignedStartMs": 38152,
+       "errorMs": 2
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 41280,
+       "alignedStartMs": 41256,
+       "errorMs": -24
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 43660,
+       "alignedStartMs": 43624,
+       "errorMs": -36
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 53170,
+       "alignedStartMs": 53160,
+       "errorMs": -10
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 55560,
+       "alignedStartMs": 55528,
+       "errorMs": -32
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 58020,
+       "alignedStartMs": 57992,
+       "errorMs": -28
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 61660,
+       "alignedStartMs": 61704,
+       "errorMs": 44
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 74570,
+       "alignedStartMs": 74536,
+       "errorMs": -34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 1,
+   "lessonId": 72,
+   "title": "A Walk Through the Woods",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1060,
+       "alignedStartMs": 1032,
+       "errorMs": -28
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3940,
+       "alignedStartMs": 3912,
+       "errorMs": -28
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 7360,
+       "alignedStartMs": 7336,
+       "errorMs": -24
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 12870,
+       "alignedStartMs": 12904,
+       "errorMs": 34
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 28070,
+       "alignedStartMs": 28040,
+       "errorMs": -30
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 32140,
+       "alignedStartMs": 32136,
+       "errorMs": -4
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 42560,
+       "alignedStartMs": 42632,
+       "errorMs": 72
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 49620,
+       "alignedStartMs": 49608,
+       "errorMs": -12
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 59060,
+       "alignedStartMs": 59048,
+       "errorMs": -12
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 65550,
+       "alignedStartMs": 65576,
+       "errorMs": 26
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 78170,
+       "alignedStartMs": 78280,
+       "errorMs": 110
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 94560,
+       "alignedStartMs": 94536,
+       "errorMs": -24
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1570,
+       "alignedStartMs": 1544,
+       "errorMs": -26
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 4730,
+       "alignedStartMs": 4712,
+       "errorMs": -18
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 7690,
+       "alignedStartMs": 7656,
+       "errorMs": -34
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 25380,
+       "alignedStartMs": 25352,
+       "errorMs": -28
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 28010,
+       "alignedStartMs": 27976,
+       "errorMs": -34
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 35490,
+       "alignedStartMs": 35560,
+       "errorMs": 70
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 40460,
+       "alignedStartMs": 40456,
+       "errorMs": -4
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 47470,
+       "alignedStartMs": 47464,
+       "errorMs": -6
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 51360,
+       "alignedStartMs": 51368,
+       "errorMs": 8
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 54870,
+       "alignedStartMs": 54856,
+       "errorMs": -14
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 60300,
+       "alignedStartMs": 60296,
+       "errorMs": -4
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 72730,
+       "alignedStartMs": 72712,
+       "errorMs": -18
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 2,
+   "lessonId": 1,
+   "title": "A Private Conversation",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 9850,
+       "alignedStartMs": 9928,
+       "errorMs": 78
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 16000,
+       "alignedStartMs": 15976,
+       "errorMs": -24
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 19490,
+       "alignedStartMs": 19464,
+       "errorMs": -26
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 22160,
+       "alignedStartMs": 21854,
+       "errorMs": -306
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 25160,
+       "alignedStartMs": 25128,
+       "errorMs": -32
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 27540,
+       "alignedStartMs": 27528,
+       "errorMs": -12
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 32070,
+       "alignedStartMs": 32104,
+       "errorMs": 34
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 34680,
+       "alignedStartMs": 34664,
+       "errorMs": -16
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 37510,
+       "alignedStartMs": 37480,
+       "errorMs": -30
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 40720,
+       "alignedStartMs": 40712,
+       "errorMs": -8
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 42900,
+       "alignedStartMs": 42888,
+       "errorMs": -12
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 47330,
+       "alignedStartMs": 47304,
+       "errorMs": -26
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 50770,
+       "alignedStartMs": 50728,
+       "errorMs": -42
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 55070,
+       "alignedStartMs": 55048,
+       "errorMs": -22
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 57550,
+       "alignedStartMs": 57544,
+       "errorMs": -6
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 63530,
+       "alignedStartMs": 63496,
+       "errorMs": -34
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 69080,
+       "alignedStartMs": 69128,
+       "errorMs": 48
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 12920,
+       "alignedStartMs": 12872,
+       "errorMs": -48
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 20670,
+       "alignedStartMs": 20648,
+       "errorMs": -22
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 24240,
+       "alignedStartMs": 24200,
+       "errorMs": -40
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 27570,
+       "alignedStartMs": 27528,
+       "errorMs": -42
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 33590,
+       "alignedStartMs": 33544,
+       "errorMs": -46
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 38310,
+       "alignedStartMs": 38280,
+       "errorMs": -30
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 40820,
+       "alignedStartMs": 40776,
+       "errorMs": -44
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 43490,
+       "alignedStartMs": 43464,
+       "errorMs": -26
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 53610,
+       "alignedStartMs": 53576,
+       "errorMs": -34
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 56560,
+       "alignedStartMs": 56520,
+       "errorMs": -40
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 59840,
+       "alignedStartMs": 59816,
+       "errorMs": -24
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 62530,
+       "alignedStartMs": 62504,
+       "errorMs": -26
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 67380,
+       "alignedStartMs": 67368,
+       "errorMs": -12
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 71890,
+       "alignedStartMs": 71848,
+       "errorMs": -42
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 2,
+   "lessonId": 25,
+   "title": "Do the English Speak English?",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 3340,
+       "alignedStartMs": 3400,
+       "errorMs": 60
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 21110,
+       "alignedStartMs": 21128,
+       "errorMs": 18
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 26450,
+       "alignedStartMs": 26440,
+       "errorMs": -10
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 32690,
+       "alignedStartMs": 32680,
+       "errorMs": -10
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 44530,
+       "alignedStartMs": 44520,
+       "errorMs": -10
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 51450,
+       "alignedStartMs": 51432,
+       "errorMs": -18
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 57460,
+       "alignedStartMs": 57448,
+       "errorMs": -12
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 61220,
+       "alignedStartMs": 61320,
+       "errorMs": 100
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 67200,
+       "alignedStartMs": 67176,
+       "errorMs": -24
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 75990,
+       "alignedStartMs": 76040,
+       "errorMs": 50
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 80210,
+       "alignedStartMs": 80168,
+       "errorMs": -42
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 84440,
+       "alignedStartMs": 84424,
+       "errorMs": -16
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 86610,
+       "alignedStartMs": 86600,
+       "errorMs": -10
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 91400,
+       "alignedStartMs": 91432,
+       "errorMs": 32
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 5400,
+       "alignedStartMs": 5480,
+       "errorMs": 80
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 27290,
+       "alignedStartMs": 27272,
+       "errorMs": -18
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 52570,
+       "alignedStartMs": 52552,
+       "errorMs": -18
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 71850,
+       "alignedStartMs": 71816,
+       "errorMs": -34
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 77970,
+       "alignedStartMs": 77928,
+       "errorMs": -42
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 92810,
+       "alignedStartMs": 92776,
+       "errorMs": -34
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 98040,
+       "alignedStartMs": 98024,
+       "errorMs": -16
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 100030,
+       "alignedStartMs": 100008,
+       "errorMs": -22
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 104730,
+       "alignedStartMs": 104712,
+       "errorMs": -18
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 2,
+   "lessonId": 49,
+   "title": "The End of a Dream",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 11170,
+       "alignedStartMs": 11208,
+       "errorMs": 38
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 15220,
+       "alignedStartMs": 15272,
+       "errorMs": 52
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 25070,
+       "alignedStartMs": 25064,
+       "errorMs": -6
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 35290,
+       "alignedStartMs": 35304,
+       "errorMs": 14
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 43460,
+       "alignedStartMs": 43432,
+       "errorMs": -28
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 53190,
+       "alignedStartMs": 53160,
+       "errorMs": -30
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 76330,
+       "alignedStartMs": 76296,
+       "errorMs": -34
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 80890,
+       "alignedStartMs": 80872,
+       "errorMs": -18
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 91900,
+       "alignedStartMs": 91880,
+       "errorMs": -20
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 2,
+       "referenceStartMs": 17610,
+       "alignedStartMs": 17608,
+       "errorMs": -2
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 28220,
+       "alignedStartMs": 28232,
+       "errorMs": 12
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 38610,
+       "alignedStartMs": 38568,
+       "errorMs": -42
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 54700,
+       "alignedStartMs": 54664,
+       "errorMs": -36
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 77740,
+       "alignedStartMs": 77704,
+       "errorMs": -36
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 82770,
+       "alignedStartMs": 82760,
+       "errorMs": -10
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 93910,
+       "alignedStartMs": 93864,
+       "errorMs": -46
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 2,
+   "lessonId": 72,
+   "title": "A Car Called Bluebird",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 11700,
+       "alignedStartMs": 11720,
+       "errorMs": 20
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 26260,
+       "alignedStartMs": 26216,
+       "errorMs": -44
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 36410,
+       "alignedStartMs": 36456,
+       "errorMs": 46
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 43000,
+       "alignedStartMs": 42984,
+       "errorMs": -16
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 50500,
+       "alignedStartMs": 50472,
+       "errorMs": -28
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 64470,
+       "alignedStartMs": 64456,
+       "errorMs": -14
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 75650,
+       "alignedStartMs": 75656,
+       "errorMs": 6
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 82210,
+       "alignedStartMs": 82184,
+       "errorMs": -26
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 87640,
+       "alignedStartMs": 87656,
+       "errorMs": 16
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 95680,
+       "alignedStartMs": 95656,
+       "errorMs": -24
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 106020,
+       "alignedStartMs": 105992,
+       "errorMs": -28
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 14120,
+       "alignedStartMs": 14088,
+       "errorMs": -32
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 29150,
+       "alignedStartMs": 29128,
+       "errorMs": -22
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 46420,
+       "alignedStartMs": 46376,
+       "errorMs": -44
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 54400,
+       "alignedStartMs": 54376,
+       "errorMs": -24
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 69430,
+       "alignedStartMs": 69416,
+       "errorMs": -14
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 80070,
+       "alignedStartMs": 80072,
+       "errorMs": 2
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 86000,
+       "alignedStartMs": 85960,
+       "errorMs": -40
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 92060,
+       "alignedStartMs": 91976,
+       "errorMs": -84
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 100010,
+       "alignedStartMs": 99976,
+       "errorMs": -34
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 110040,
+       "alignedStartMs": 110024,
+       "errorMs": -16
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 2,
+   "lessonId": 96,
+   "title": "The Dead Return",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 11130,
+       "alignedStartMs": 11112,
+       "errorMs": -18
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 22830,
+       "alignedStartMs": 22824,
+       "errorMs": -6
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 41880,
+       "alignedStartMs": 42056,
+       "errorMs": 176
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 49930,
+       "alignedStartMs": 49896,
+       "errorMs": -34
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 54170,
+       "alignedStartMs": 54120,
+       "errorMs": -50
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 69340,
+       "alignedStartMs": 69320,
+       "errorMs": -20
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 82210,
+       "alignedStartMs": 82184,
+       "errorMs": -26
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 91690,
+       "alignedStartMs": 91688,
+       "errorMs": -2
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 3,
+       "referenceStartMs": 25240,
+       "alignedStartMs": 25192,
+       "errorMs": -48
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 43400,
+       "alignedStartMs": 43496,
+       "errorMs": 96
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 50720,
+       "alignedStartMs": 50696,
+       "errorMs": -24
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 55250,
+       "alignedStartMs": 55208,
+       "errorMs": -42
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 68400,
+       "alignedStartMs": 68360,
+       "errorMs": -40
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 80970,
+       "alignedStartMs": 80936,
+       "errorMs": -34
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 3,
+   "lessonId": 1,
+   "title": "A Puma at Large",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 820,
+       "alignedStartMs": 808,
+       "errorMs": -12
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2450,
+       "alignedStartMs": 2632,
+       "errorMs": 182
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 9930,
+       "alignedStartMs": 9928,
+       "errorMs": -2
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 14540,
+       "alignedStartMs": 14568,
+       "errorMs": 28
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 19270,
+       "alignedStartMs": 19240,
+       "errorMs": -30
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 29290,
+       "alignedStartMs": 29256,
+       "errorMs": -34
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 43950,
+       "alignedStartMs": 43912,
+       "errorMs": -38
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 53690,
+       "alignedStartMs": 53672,
+       "errorMs": -18
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 63060,
+       "alignedStartMs": 63048,
+       "errorMs": -12
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 72690,
+       "alignedStartMs": 72680,
+       "errorMs": -10
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 79440,
+       "alignedStartMs": 79464,
+       "errorMs": 24
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 85460,
+       "alignedStartMs": 85480,
+       "errorMs": 20
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 94320,
+       "alignedStartMs": 94280,
+       "errorMs": -40
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 101340,
+       "alignedStartMs": 101320,
+       "errorMs": -20
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 112280,
+       "alignedStartMs": 112264,
+       "errorMs": -16
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1620,
+       "alignedStartMs": 1576,
+       "errorMs": -44
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3440,
+       "alignedStartMs": 3400,
+       "errorMs": -40
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 11570,
+       "alignedStartMs": 11560,
+       "errorMs": -10
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 16290,
+       "alignedStartMs": 16296,
+       "errorMs": 6
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 32920,
+       "alignedStartMs": 32904,
+       "errorMs": -16
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 59420,
+       "alignedStartMs": 59368,
+       "errorMs": -52
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 81230,
+       "alignedStartMs": 81224,
+       "errorMs": -6
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 89080,
+       "alignedStartMs": 89096,
+       "errorMs": 16
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 95900,
+       "alignedStartMs": 95880,
+       "errorMs": -20
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 105140,
+       "alignedStartMs": 105128,
+       "errorMs": -12
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 112610,
+       "alignedStartMs": 112584,
+       "errorMs": -26
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 3,
+   "lessonId": 16,
+   "title": "Mary Had a Little Lamb",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 360,
+       "alignedStartMs": 328,
+       "errorMs": -32
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2600,
+       "alignedStartMs": 2568,
+       "errorMs": -32
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 10330,
+       "alignedStartMs": 10312,
+       "errorMs": -18
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 17370,
+       "alignedStartMs": 17352,
+       "errorMs": -18
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 25150,
+       "alignedStartMs": 25128,
+       "errorMs": -22
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 31880,
+       "alignedStartMs": 31880,
+       "errorMs": 0
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 39510,
+       "alignedStartMs": 39464,
+       "errorMs": -46
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 43330,
+       "alignedStartMs": 43304,
+       "errorMs": -26
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 49600,
+       "alignedStartMs": 49576,
+       "errorMs": -24
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 55090,
+       "alignedStartMs": 55080,
+       "errorMs": -10
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 59010,
+       "alignedStartMs": 58984,
+       "errorMs": -26
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 67860,
+       "alignedStartMs": 67848,
+       "errorMs": -12
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 75290,
+       "alignedStartMs": 75272,
+       "errorMs": -18
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 82770,
+       "alignedStartMs": 82728,
+       "errorMs": -42
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 87720,
+       "alignedStartMs": 87720,
+       "errorMs": 0
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 93070,
+       "alignedStartMs": 93032,
+       "errorMs": -38
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 100440,
+       "alignedStartMs": 100456,
+       "errorMs": 16
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 108390,
+       "alignedStartMs": 108360,
+       "errorMs": -30
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 116230,
+       "alignedStartMs": 116200,
+       "errorMs": -30
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 125520,
+       "alignedStartMs": 125512,
+       "errorMs": -8
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1580,
+       "alignedStartMs": 1544,
+       "errorMs": -36
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3820,
+       "alignedStartMs": 3816,
+       "errorMs": -4
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 13150,
+       "alignedStartMs": 13128,
+       "errorMs": -22
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 28880,
+       "alignedStartMs": 28872,
+       "errorMs": -8
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 42920,
+       "alignedStartMs": 42920,
+       "errorMs": 0
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 46340,
+       "alignedStartMs": 46344,
+       "errorMs": 4
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 58420,
+       "alignedStartMs": 58408,
+       "errorMs": -12
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 62070,
+       "alignedStartMs": 62024,
+       "errorMs": -46
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 66760,
+       "alignedStartMs": 66728,
+       "errorMs": -32
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 70110,
+       "alignedStartMs": 70088,
+       "errorMs": -22
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 77010,
+       "alignedStartMs": 77000,
+       "errorMs": -10
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 83440,
+       "alignedStartMs": 83368,
+       "errorMs": -72
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 88390,
+       "alignedStartMs": 88360,
+       "errorMs": -30
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 101390,
+       "alignedStartMs": 101352,
+       "errorMs": -38
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 108660,
+       "alignedStartMs": 108680,
+       "errorMs": 20
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 116670,
+       "alignedStartMs": 116680,
+       "errorMs": 10
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 125530,
+       "alignedStartMs": 125512,
+       "errorMs": -18
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 3,
+   "lessonId": 31,
+   "title": "A Lovable Eccentric",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 400,
+       "alignedStartMs": 392,
+       "errorMs": -8
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2580,
+       "alignedStartMs": 2568,
+       "errorMs": -12
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 16430,
+       "alignedStartMs": 16520,
+       "errorMs": 90
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 22230,
+       "alignedStartMs": 22248,
+       "errorMs": 18
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 29810,
+       "alignedStartMs": 29832,
+       "errorMs": 22
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 40650,
+       "alignedStartMs": 40904,
+       "errorMs": 254
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 47960,
+       "alignedStartMs": 47912,
+       "errorMs": -48
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 57240,
+       "alignedStartMs": 57192,
+       "errorMs": -48
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 65850,
+       "alignedStartMs": 65992,
+       "errorMs": 142
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 69010,
+       "alignedStartMs": 69000,
+       "errorMs": -10
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 75900,
+       "alignedStartMs": 75880,
+       "errorMs": -20
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 81190,
+       "alignedStartMs": 81160,
+       "errorMs": -30
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 89250,
+       "alignedStartMs": 89224,
+       "errorMs": -26
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 100890,
+       "alignedStartMs": 100872,
+       "errorMs": -18
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 107270,
+       "alignedStartMs": 107240,
+       "errorMs": -30
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 111840,
+       "alignedStartMs": 111848,
+       "errorMs": 8
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 120180,
+       "alignedStartMs": 120168,
+       "errorMs": -12
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 129730,
+       "alignedStartMs": 129704,
+       "errorMs": -26
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 135680,
+       "alignedStartMs": 135656,
+       "errorMs": -24
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 140520,
+       "alignedStartMs": 140488,
+       "errorMs": -32
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 148610,
+       "alignedStartMs": 148616,
+       "errorMs": 6
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 157300,
+       "alignedStartMs": 157320,
+       "errorMs": 20
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 170710,
+       "alignedStartMs": 170664,
+       "errorMs": -46
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1590,
+       "alignedStartMs": 1576,
+       "errorMs": -14
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3480,
+       "alignedStartMs": 3464,
+       "errorMs": -16
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 18230,
+       "alignedStartMs": 18216,
+       "errorMs": -14
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 23880,
+       "alignedStartMs": 23880,
+       "errorMs": 0
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 30490,
+       "alignedStartMs": 30472,
+       "errorMs": -18
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 39120,
+       "alignedStartMs": 39112,
+       "errorMs": -8
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 45740,
+       "alignedStartMs": 45704,
+       "errorMs": -36
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 53880,
+       "alignedStartMs": 53864,
+       "errorMs": -16
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 62420,
+       "alignedStartMs": 62472,
+       "errorMs": 52
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 65330,
+       "alignedStartMs": 65320,
+       "errorMs": -10
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 71620,
+       "alignedStartMs": 71592,
+       "errorMs": -28
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 76240,
+       "alignedStartMs": 76232,
+       "errorMs": -8
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 83770,
+       "alignedStartMs": 83720,
+       "errorMs": -50
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 93480,
+       "alignedStartMs": 93480,
+       "errorMs": 0
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 99530,
+       "alignedStartMs": 99496,
+       "errorMs": -34
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 103850,
+       "alignedStartMs": 103816,
+       "errorMs": -34
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 111340,
+       "alignedStartMs": 111336,
+       "errorMs": -4
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 119500,
+       "alignedStartMs": 119496,
+       "errorMs": -4
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 124620,
+       "alignedStartMs": 124584,
+       "errorMs": -36
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 129220,
+       "alignedStartMs": 129192,
+       "errorMs": -28
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 136510,
+       "alignedStartMs": 136488,
+       "errorMs": -22
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 144030,
+       "alignedStartMs": 144008,
+       "errorMs": -22
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 154630,
+       "alignedStartMs": 154600,
+       "errorMs": -30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 3,
+   "lessonId": 45,
+   "title": "The Power of the Press",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 300,
+       "alignedStartMs": 296,
+       "errorMs": -4
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2370,
+       "alignedStartMs": 2344,
+       "errorMs": -26
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 10050,
+       "alignedStartMs": 10024,
+       "errorMs": -26
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 28680,
+       "alignedStartMs": 28680,
+       "errorMs": 0
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 33780,
+       "alignedStartMs": 33768,
+       "errorMs": -12
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 40840,
+       "alignedStartMs": 40808,
+       "errorMs": -32
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 51830,
+       "alignedStartMs": 51816,
+       "errorMs": -14
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 65860,
+       "alignedStartMs": 65832,
+       "errorMs": -28
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 79320,
+       "alignedStartMs": 79304,
+       "errorMs": -16
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 88400,
+       "alignedStartMs": 88360,
+       "errorMs": -40
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 96090,
+       "alignedStartMs": 96072,
+       "errorMs": -18
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 102240,
+       "alignedStartMs": 102216,
+       "errorMs": -24
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 109600,
+       "alignedStartMs": 109576,
+       "errorMs": -24
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 115610,
+       "alignedStartMs": 115592,
+       "errorMs": -18
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 133090,
+       "alignedStartMs": 133096,
+       "errorMs": 6
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 142500,
+       "alignedStartMs": 142472,
+       "errorMs": -28
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 144820,
+       "alignedStartMs": 144840,
+       "errorMs": 20
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 150070,
+       "alignedStartMs": 150056,
+       "errorMs": -14
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 158570,
+       "alignedStartMs": 158568,
+       "errorMs": -2
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 168880,
+       "alignedStartMs": 168872,
+       "errorMs": -8
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 176880,
+       "alignedStartMs": 176872,
+       "errorMs": -8
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 186960,
+       "alignedStartMs": 186952,
+       "errorMs": -8
+      },
+      {
+       "seq": 25,
+       "referenceStartMs": 197350,
+       "alignedStartMs": 197320,
+       "errorMs": -30
+      },
+      {
+       "seq": 26,
+       "referenceStartMs": 202300,
+       "alignedStartMs": 202312,
+       "errorMs": 12
+      },
+      {
+       "seq": 27,
+       "referenceStartMs": 210310,
+       "alignedStartMs": 210280,
+       "errorMs": -30
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1570,
+       "alignedStartMs": 1544,
+       "errorMs": -26
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3550,
+       "alignedStartMs": 3560,
+       "errorMs": 10
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 28920,
+       "alignedStartMs": 28904,
+       "errorMs": -16
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 33120,
+       "alignedStartMs": 33224,
+       "errorMs": 104
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 39340,
+       "alignedStartMs": 39336,
+       "errorMs": -4
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 48510,
+       "alignedStartMs": 48488,
+       "errorMs": -22
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 59550,
+       "alignedStartMs": 59528,
+       "errorMs": -22
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 70900,
+       "alignedStartMs": 70888,
+       "errorMs": -12
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 78860,
+       "alignedStartMs": 78824,
+       "errorMs": -36
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 85800,
+       "alignedStartMs": 85768,
+       "errorMs": -32
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 91310,
+       "alignedStartMs": 91304,
+       "errorMs": -6
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 97490,
+       "alignedStartMs": 97448,
+       "errorMs": -42
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 102520,
+       "alignedStartMs": 102504,
+       "errorMs": -16
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 108490,
+       "alignedStartMs": 108456,
+       "errorMs": -34
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 117690,
+       "alignedStartMs": 117672,
+       "errorMs": -18
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 127230,
+       "alignedStartMs": 127208,
+       "errorMs": -22
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 129810,
+       "alignedStartMs": 129832,
+       "errorMs": 22
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 135660,
+       "alignedStartMs": 135624,
+       "errorMs": -36
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 144320,
+       "alignedStartMs": 144360,
+       "errorMs": 40
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 153480,
+       "alignedStartMs": 153480,
+       "errorMs": 0
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 160240,
+       "alignedStartMs": 160232,
+       "errorMs": -8
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 168120,
+       "alignedStartMs": 168200,
+       "errorMs": 80
+      },
+      {
+       "seq": 25,
+       "referenceStartMs": 177110,
+       "alignedStartMs": 177064,
+       "errorMs": -46
+      },
+      {
+       "seq": 26,
+       "referenceStartMs": 181760,
+       "alignedStartMs": 181768,
+       "errorMs": 8
+      },
+      {
+       "seq": 27,
+       "referenceStartMs": 188550,
+       "alignedStartMs": 188520,
+       "errorMs": -30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 3,
+   "lessonId": 60,
+   "title": "Too Early and Too Late",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 340,
+       "alignedStartMs": 328,
+       "errorMs": -12
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2460,
+       "alignedStartMs": 2504,
+       "errorMs": 44
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 23420,
+       "alignedStartMs": 23368,
+       "errorMs": -52
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 31580,
+       "alignedStartMs": 31560,
+       "errorMs": -20
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 38520,
+       "alignedStartMs": 38504,
+       "errorMs": -16
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 44080,
+       "alignedStartMs": 44072,
+       "errorMs": -8
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 53630,
+       "alignedStartMs": 53608,
+       "errorMs": -22
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 65710,
+       "alignedStartMs": 65640,
+       "errorMs": -70
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 76320,
+       "alignedStartMs": 76296,
+       "errorMs": -24
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 85970,
+       "alignedStartMs": 85960,
+       "errorMs": -10
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 92080,
+       "alignedStartMs": 92072,
+       "errorMs": -8
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 98170,
+       "alignedStartMs": 98184,
+       "errorMs": 14
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 104620,
+       "alignedStartMs": 104680,
+       "errorMs": 60
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 108370,
+       "alignedStartMs": 108520,
+       "errorMs": 150
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 117770,
+       "alignedStartMs": 117736,
+       "errorMs": -34
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 126050,
+       "alignedStartMs": 126024,
+       "errorMs": -26
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 146430,
+       "alignedStartMs": 146408,
+       "errorMs": -22
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 156120,
+       "alignedStartMs": 156136,
+       "errorMs": 16
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 162770,
+       "alignedStartMs": 162856,
+       "errorMs": 86
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 179400,
+       "alignedStartMs": 179464,
+       "errorMs": 64
+      },
+      {
+       "seq": 25,
+       "referenceStartMs": 183970,
+       "alignedStartMs": 184008,
+       "errorMs": 38
+      },
+      {
+       "seq": 26,
+       "referenceStartMs": 189240,
+       "alignedStartMs": 189320,
+       "errorMs": 80
+      },
+      {
+       "seq": 27,
+       "referenceStartMs": 198900,
+       "alignedStartMs": 198888,
+       "errorMs": -12
+      },
+      {
+       "seq": 28,
+       "referenceStartMs": 210980,
+       "alignedStartMs": 210952,
+       "errorMs": -28
+      },
+      {
+       "seq": 30,
+       "referenceStartMs": 238920,
+       "alignedStartMs": 238952,
+       "errorMs": 32
+      },
+      {
+       "seq": 31,
+       "referenceStartMs": 243670,
+       "alignedStartMs": 243656,
+       "errorMs": -14
+      },
+      {
+       "seq": 32,
+       "referenceStartMs": 250790,
+       "alignedStartMs": 250888,
+       "errorMs": 98
+      },
+      {
+       "seq": 33,
+       "referenceStartMs": 257150,
+       "alignedStartMs": 257096,
+       "errorMs": -54
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1560,
+       "alignedStartMs": 1512,
+       "errorMs": -48
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3510,
+       "alignedStartMs": 3528,
+       "errorMs": 18
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 17910,
+       "alignedStartMs": 17896,
+       "errorMs": -14
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 24440,
+       "alignedStartMs": 24424,
+       "errorMs": -16
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 32790,
+       "alignedStartMs": 32776,
+       "errorMs": -14
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 39190,
+       "alignedStartMs": 39144,
+       "errorMs": -46
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 44770,
+       "alignedStartMs": 44776,
+       "errorMs": 6
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 54040,
+       "alignedStartMs": 53992,
+       "errorMs": -48
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 57840,
+       "alignedStartMs": 57832,
+       "errorMs": -8
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 65570,
+       "alignedStartMs": 65544,
+       "errorMs": -26
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 75710,
+       "alignedStartMs": 75688,
+       "errorMs": -22
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 86620,
+       "alignedStartMs": 86600,
+       "errorMs": -20
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 92660,
+       "alignedStartMs": 92616,
+       "errorMs": -44
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 98460,
+       "alignedStartMs": 98472,
+       "errorMs": 12
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 103690,
+       "alignedStartMs": 103656,
+       "errorMs": -34
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 107220,
+       "alignedStartMs": 107208,
+       "errorMs": -12
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 112970,
+       "alignedStartMs": 112968,
+       "errorMs": -2
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 117000,
+       "alignedStartMs": 116968,
+       "errorMs": -32
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 124750,
+       "alignedStartMs": 124712,
+       "errorMs": -38
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 142760,
+       "alignedStartMs": 142728,
+       "errorMs": -32
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 151270,
+       "alignedStartMs": 151272,
+       "errorMs": 2
+      },
+      {
+       "seq": 23,
+       "referenceStartMs": 157660,
+       "alignedStartMs": 157672,
+       "errorMs": 12
+      },
+      {
+       "seq": 24,
+       "referenceStartMs": 172560,
+       "alignedStartMs": 172552,
+       "errorMs": -8
+      },
+      {
+       "seq": 25,
+       "referenceStartMs": 176630,
+       "alignedStartMs": 176648,
+       "errorMs": 18
+      },
+      {
+       "seq": 26,
+       "referenceStartMs": 181190,
+       "alignedStartMs": 181160,
+       "errorMs": -30
+      },
+      {
+       "seq": 27,
+       "referenceStartMs": 189850,
+       "alignedStartMs": 189800,
+       "errorMs": -50
+      },
+      {
+       "seq": 28,
+       "referenceStartMs": 200030,
+       "alignedStartMs": 200008,
+       "errorMs": -22
+      },
+      {
+       "seq": 29,
+       "referenceStartMs": 206260,
+       "alignedStartMs": 206248,
+       "errorMs": -12
+      },
+      {
+       "seq": 30,
+       "referenceStartMs": 224690,
+       "alignedStartMs": 224808,
+       "errorMs": 118
+      },
+      {
+       "seq": 31,
+       "referenceStartMs": 229320,
+       "alignedStartMs": 229288,
+       "errorMs": -32
+      },
+      {
+       "seq": 32,
+       "referenceStartMs": 236540,
+       "alignedStartMs": 236520,
+       "errorMs": -20
+      },
+      {
+       "seq": 33,
+       "referenceStartMs": 242020,
+       "alignedStartMs": 241992,
+       "errorMs": -28
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 4,
+   "lessonId": 1,
+   "title": "Finding Fossil Man",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 580,
+       "alignedStartMs": 552,
+       "errorMs": -28
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2710,
+       "alignedStartMs": 2664,
+       "errorMs": -46
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 11040,
+       "alignedStartMs": 11016,
+       "errorMs": -24
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 27010,
+       "alignedStartMs": 27144,
+       "errorMs": 134
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 46210,
+       "alignedStartMs": 46184,
+       "errorMs": -26
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 57760,
+       "alignedStartMs": 57736,
+       "errorMs": -24
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 67040,
+       "alignedStartMs": 67016,
+       "errorMs": -24
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 85770,
+       "alignedStartMs": 85800,
+       "errorMs": 30
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 94910,
+       "alignedStartMs": 94888,
+       "errorMs": -22
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 105870,
+       "alignedStartMs": 105832,
+       "errorMs": -38
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 112230,
+       "alignedStartMs": 112360,
+       "errorMs": 130
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1620,
+       "alignedStartMs": 1608,
+       "errorMs": -12
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3290,
+       "alignedStartMs": 3272,
+       "errorMs": -18
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 12020,
+       "alignedStartMs": 12072,
+       "errorMs": 52
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 27270,
+       "alignedStartMs": 27304,
+       "errorMs": 34
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 46860,
+       "alignedStartMs": 46888,
+       "errorMs": 28
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 60430,
+       "alignedStartMs": 60424,
+       "errorMs": -6
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 79130,
+       "alignedStartMs": 79176,
+       "errorMs": 46
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 89080,
+       "alignedStartMs": 89064,
+       "errorMs": -16
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 110230,
+       "alignedStartMs": 110216,
+       "errorMs": -14
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 116540,
+       "alignedStartMs": 116520,
+       "errorMs": -20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 4,
+   "lessonId": 13,
+   "title": "The Search for Oil",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 410,
+       "alignedStartMs": 392,
+       "errorMs": -18
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2540,
+       "alignedStartMs": 2504,
+       "errorMs": -36
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 26180,
+       "alignedStartMs": 26184,
+       "errorMs": 4
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 34440,
+       "alignedStartMs": 34440,
+       "errorMs": 0
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 40240,
+       "alignedStartMs": 40232,
+       "errorMs": -8
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 52380,
+       "alignedStartMs": 52360,
+       "errorMs": -20
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 59890,
+       "alignedStartMs": 59880,
+       "errorMs": -10
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 78080,
+       "alignedStartMs": 78056,
+       "errorMs": -24
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 107030,
+       "alignedStartMs": 107080,
+       "errorMs": 50
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 116270,
+       "alignedStartMs": 116264,
+       "errorMs": -6
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 124420,
+       "alignedStartMs": 124392,
+       "errorMs": -28
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1600,
+       "alignedStartMs": 1576,
+       "errorMs": -24
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3580,
+       "alignedStartMs": 3560,
+       "errorMs": -20
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 26650,
+       "alignedStartMs": 26632,
+       "errorMs": -18
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 34340,
+       "alignedStartMs": 34312,
+       "errorMs": -28
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 39390,
+       "alignedStartMs": 39368,
+       "errorMs": -22
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 49950,
+       "alignedStartMs": 49992,
+       "errorMs": 42
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 102600,
+       "alignedStartMs": 102600,
+       "errorMs": 0
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 119260,
+       "alignedStartMs": 119240,
+       "errorMs": -20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 4,
+   "lessonId": 25,
+   "title": "Non-Auditory Effects of Noise",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 850,
+       "alignedStartMs": 808,
+       "errorMs": -42
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3440,
+       "alignedStartMs": 3432,
+       "errorMs": -8
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 13140,
+       "alignedStartMs": 13128,
+       "errorMs": -12
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 21040,
+       "alignedStartMs": 21000,
+       "errorMs": -40
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 39640,
+       "alignedStartMs": 39592,
+       "errorMs": -48
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 51350,
+       "alignedStartMs": 51400,
+       "errorMs": 50
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 64190,
+       "alignedStartMs": 64168,
+       "errorMs": -22
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 69830,
+       "alignedStartMs": 69800,
+       "errorMs": -30
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 102760,
+       "alignedStartMs": 102728,
+       "errorMs": -32
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 110510,
+       "alignedStartMs": 110472,
+       "errorMs": -38
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 117550,
+       "alignedStartMs": 117544,
+       "errorMs": -6
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 129810,
+       "alignedStartMs": 129800,
+       "errorMs": -10
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 184520,
+       "alignedStartMs": 184488,
+       "errorMs": -32
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 202660,
+       "alignedStartMs": 202632,
+       "errorMs": -28
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 213810,
+       "alignedStartMs": 213800,
+       "errorMs": -10
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1100,
+       "alignedStartMs": 1064,
+       "errorMs": -36
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3300,
+       "alignedStartMs": 3304,
+       "errorMs": 4
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 11100,
+       "alignedStartMs": 11144,
+       "errorMs": 44
+      },
+      {
+       "seq": 4,
+       "referenceStartMs": 18280,
+       "alignedStartMs": 18280,
+       "errorMs": 0
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 34640,
+       "alignedStartMs": 34600,
+       "errorMs": -40
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 44490,
+       "alignedStartMs": 44520,
+       "errorMs": 30
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 56870,
+       "alignedStartMs": 56904,
+       "errorMs": 34
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 62960,
+       "alignedStartMs": 62952,
+       "errorMs": -8
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 79360,
+       "alignedStartMs": 79336,
+       "errorMs": -24
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 93790,
+       "alignedStartMs": 93768,
+       "errorMs": -22
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 101540,
+       "alignedStartMs": 101544,
+       "errorMs": 4
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 108400,
+       "alignedStartMs": 108392,
+       "errorMs": -8
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 144730,
+       "alignedStartMs": 144712,
+       "errorMs": -18
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 161640,
+       "alignedStartMs": 161640,
+       "errorMs": 0
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 170750,
+       "alignedStartMs": 170792,
+       "errorMs": 42
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 185910,
+       "alignedStartMs": 185928,
+       "errorMs": 18
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 195560,
+       "alignedStartMs": 195560,
+       "errorMs": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 4,
+   "lessonId": 36,
+   "title": "The Cost of Government",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 850,
+       "alignedStartMs": 808,
+       "errorMs": -42
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3720,
+       "alignedStartMs": 3720,
+       "errorMs": 0
+      },
+      {
+       "seq": 3,
+       "referenceStartMs": 11260,
+       "alignedStartMs": 11272,
+       "errorMs": 12
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 28060,
+       "alignedStartMs": 28072,
+       "errorMs": 12
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 39500,
+       "alignedStartMs": 39432,
+       "errorMs": -68
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 45830,
+       "alignedStartMs": 45800,
+       "errorMs": -30
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 52780,
+       "alignedStartMs": 52744,
+       "errorMs": -36
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 59960,
+       "alignedStartMs": 59912,
+       "errorMs": -48
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 66990,
+       "alignedStartMs": 66952,
+       "errorMs": -38
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 75460,
+       "alignedStartMs": 75496,
+       "errorMs": 36
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 82600,
+       "alignedStartMs": 82568,
+       "errorMs": -32
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 94130,
+       "alignedStartMs": 94088,
+       "errorMs": -42
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 106490,
+       "alignedStartMs": 106472,
+       "errorMs": -18
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 120670,
+       "alignedStartMs": 120712,
+       "errorMs": 42
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 136760,
+       "alignedStartMs": 136744,
+       "errorMs": -16
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 152910,
+       "alignedStartMs": 152872,
+       "errorMs": -38
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 156130,
+       "alignedStartMs": 156168,
+       "errorMs": 38
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 168690,
+       "alignedStartMs": 168648,
+       "errorMs": -42
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 182400,
+       "alignedStartMs": 182376,
+       "errorMs": -24
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1600,
+       "alignedStartMs": 1576,
+       "errorMs": -24
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3560,
+       "alignedStartMs": 3560,
+       "errorMs": 0
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 27620,
+       "alignedStartMs": 27656,
+       "errorMs": 36
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 38220,
+       "alignedStartMs": 38184,
+       "errorMs": -36
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 44980,
+       "alignedStartMs": 44968,
+       "errorMs": -12
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 51870,
+       "alignedStartMs": 51880,
+       "errorMs": 10
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 59410,
+       "alignedStartMs": 59400,
+       "errorMs": -10
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 66110,
+       "alignedStartMs": 66088,
+       "errorMs": -22
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 75860,
+       "alignedStartMs": 75880,
+       "errorMs": 20
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 83220,
+       "alignedStartMs": 83208,
+       "errorMs": -12
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 122460,
+       "alignedStartMs": 122504,
+       "errorMs": 44
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 140110,
+       "alignedStartMs": 140104,
+       "errorMs": -6
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 157630,
+       "alignedStartMs": 157608,
+       "errorMs": -22
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 160510,
+       "alignedStartMs": 160520,
+       "errorMs": 10
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 172450,
+       "alignedStartMs": 172520,
+       "errorMs": 70
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 186490,
+       "alignedStartMs": 186728,
+       "errorMs": 238
+      }
+     ]
+    }
+   }
+  },
+  {
+   "bookId": 4,
+   "lessonId": 48,
+   "title": "Planning a Share Portfolio",
+   "voices": {
+    "us": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 820,
+       "alignedStartMs": 776,
+       "errorMs": -44
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 2640,
+       "alignedStartMs": 2600,
+       "errorMs": -40
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 24970,
+       "alignedStartMs": 24936,
+       "errorMs": -34
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 32500,
+       "alignedStartMs": 32488,
+       "errorMs": -12
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 41960,
+       "alignedStartMs": 41928,
+       "errorMs": -32
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 48230,
+       "alignedStartMs": 48232,
+       "errorMs": 2
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 57340,
+       "alignedStartMs": 57320,
+       "errorMs": -20
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 65520,
+       "alignedStartMs": 65480,
+       "errorMs": -40
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 70530,
+       "alignedStartMs": 70536,
+       "errorMs": 6
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 83440,
+       "alignedStartMs": 83432,
+       "errorMs": -8
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 85250,
+       "alignedStartMs": 85224,
+       "errorMs": -26
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 94060,
+       "alignedStartMs": 94024,
+       "errorMs": -36
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 97640,
+       "alignedStartMs": 97608,
+       "errorMs": -32
+      },
+      {
+       "seq": 16,
+       "referenceStartMs": 103810,
+       "alignedStartMs": 103784,
+       "errorMs": -26
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 113150,
+       "alignedStartMs": 113160,
+       "errorMs": 10
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 119410,
+       "alignedStartMs": 119400,
+       "errorMs": -10
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 135200,
+       "alignedStartMs": 135176,
+       "errorMs": -24
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 149750,
+       "alignedStartMs": 149704,
+       "errorMs": -46
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 161040,
+       "alignedStartMs": 161000,
+       "errorMs": -40
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 167720,
+       "alignedStartMs": 167688,
+       "errorMs": -32
+      }
+     ]
+    },
+    "uk": {
+     "sentences": [
+      {
+       "seq": 1,
+       "referenceStartMs": 1600,
+       "alignedStartMs": 1576,
+       "errorMs": -24
+      },
+      {
+       "seq": 2,
+       "referenceStartMs": 3680,
+       "alignedStartMs": 3720,
+       "errorMs": 40
+      },
+      {
+       "seq": 5,
+       "referenceStartMs": 26320,
+       "alignedStartMs": 26312,
+       "errorMs": -8
+      },
+      {
+       "seq": 6,
+       "referenceStartMs": 34090,
+       "alignedStartMs": 34088,
+       "errorMs": -2
+      },
+      {
+       "seq": 7,
+       "referenceStartMs": 43970,
+       "alignedStartMs": 43944,
+       "errorMs": -26
+      },
+      {
+       "seq": 8,
+       "referenceStartMs": 49920,
+       "alignedStartMs": 49960,
+       "errorMs": 40
+      },
+      {
+       "seq": 9,
+       "referenceStartMs": 60240,
+       "alignedStartMs": 60200,
+       "errorMs": -40
+      },
+      {
+       "seq": 10,
+       "referenceStartMs": 68950,
+       "alignedStartMs": 68936,
+       "errorMs": -14
+      },
+      {
+       "seq": 11,
+       "referenceStartMs": 73690,
+       "alignedStartMs": 73672,
+       "errorMs": -18
+      },
+      {
+       "seq": 12,
+       "referenceStartMs": 87450,
+       "alignedStartMs": 87432,
+       "errorMs": -18
+      },
+      {
+       "seq": 13,
+       "referenceStartMs": 89790,
+       "alignedStartMs": 89992,
+       "errorMs": 202
+      },
+      {
+       "seq": 14,
+       "referenceStartMs": 99510,
+       "alignedStartMs": 99496,
+       "errorMs": -14
+      },
+      {
+       "seq": 15,
+       "referenceStartMs": 102710,
+       "alignedStartMs": 102952,
+       "errorMs": 242
+      },
+      {
+       "seq": 17,
+       "referenceStartMs": 120450,
+       "alignedStartMs": 120456,
+       "errorMs": 6
+      },
+      {
+       "seq": 18,
+       "referenceStartMs": 127200,
+       "alignedStartMs": 127176,
+       "errorMs": -24
+      },
+      {
+       "seq": 19,
+       "referenceStartMs": 143700,
+       "alignedStartMs": 143656,
+       "errorMs": -44
+      },
+      {
+       "seq": 20,
+       "referenceStartMs": 158590,
+       "alignedStartMs": 158568,
+       "errorMs": -22
+      },
+      {
+       "seq": 21,
+       "referenceStartMs": 169550,
+       "alignedStartMs": 169576,
+       "errorMs": 26
+      },
+      {
+       "seq": 22,
+       "referenceStartMs": 175880,
+       "alignedStartMs": 175880,
+       "errorMs": 0
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

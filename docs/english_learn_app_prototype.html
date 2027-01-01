@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新概念英语学习 - 原型</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Vue3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- 自定义逻辑 -->
+    <!-- <script src="english_learn_app_logic.js"></script> -->
+    
+    <style>
+        /* 自定义样式 */
+        .mobile-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .status-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tab-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .sentence-item {
+            transition: background-color 0.2s;
+        }
+        
+        .sentence-item:hover {
+            background-color: #f9fafb;
+        }
+        
+        .play-button {
+            transition: transform 0.2s;
+        }
+        
+        .play-button:active {
+            transform: scale(0.95);
+        }
+        
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.3s;
+        }
+        
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+        }
+        
+        .slide-up-enter-active, .slide-up-leave-active {
+            transition: all 0.3s ease;
+        }
+        
+        .slide-up-enter-from {
+            opacity: 0;
+        }
+        
+        .slide-up-enter-from > div:last-child {
+            transform: translateY(100%);
+        }
+        
+        .slide-up-leave-to {
+            opacity: 0;
+        }
+        
+        .slide-up-leave-to > div:last-child {
+            transform: translateY(100%);
+        }
+        
+        .slide-left-enter-active, .slide-left-leave-active {
+            transition: all 0.3s ease;
+        }
+        
+        .slide-left-enter-from {
+            transform: translateX(100%);
+        }
+        
+        .slide-left-leave-to {
+            transform: translateX(100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div id="app" class="mobile-container">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="flex items-center gap-2">
+                <span>上午9:49</span>
+                <span class="text-xs opacity-75">1.6K/s</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs">HD</span>
+                <span class="text-xs">HD</span>
+                <i class="fas fa-signal text-xs"></i>
+                <i class="fas fa-wifi text-xs"></i>
+                <span class="text-xs">93%</span>
+                <i class="fas fa-battery-three-quarters text-xs"></i>
+            </div>
+        </div>
+
+        <!-- 主页视图 - 册数选择 -->
+        <div v-if="state.currentView === 'home' && state.activeMainTab === 'course'" class="bg-white min-h-screen pb-20" v-show="!state.isLoading || courseData.books.length > 0">
+            <!-- 头部 -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h1 class="text-2xl font-bold">新概念英语学习</h1>
+                </div>
+            </div>
+
+            <!-- 册数选择 -->
+            <div class="p-4 bg-white">
+                <div v-if="state.isLoading" class="text-center py-12">
+                    <i class="fas fa-spinner fa-spin text-4xl text-blue-500 mb-4"></i>
+                    <p class="text-gray-600">正在加载课程数据...</p>
+                </div>
+                <div v-else class="space-y-4">
+                    <div v-for="book in courseData.books" :key="book.id" 
+                         @click="goToBookList(book.id)"
+                         class="p-4 rounded-lg border-2 border-gray-200 hover:border-blue-300 cursor-pointer transition-all">
+                        <div class="flex items-center gap-3">
+                            <img :src="book.cover" :alt="book.title" class="w-16 h-16 rounded-lg object-cover">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">{{ book.title }}</h3>
+                                <p class="text-sm text-gray-500">{{ book.subtitle }}</p>
+                                <p class="text-xs text-gray-400 mt-1">共{{ book.totalLessons }}课</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 课程列表视图 -->
+        <div v-if="state.currentView === 'bookList' && !state.isLoading" class="bg-white min-h-screen pb-20">
+            <!-- 头部导航 -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <button @click="goToHome" class="p-2 hover:bg-white/20 rounded-lg transition">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h2 class="text-lg font-semibold" v-if="currentBookData">
+                        {{ currentBookData.title }}
+                    </h2>
+                    <div class="w-10"></div>
+                </div>
+            </div>
+
+            <!-- 课程列表 -->
+            <div v-if="currentBookData" class="bg-white">
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex items-center gap-3">
+                        <img :src="currentBookData.cover" :alt="currentBookData.title" 
+                             class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h2 class="text-lg font-bold text-gray-800">{{ currentBookData.title }}</h2>
+                            <p class="text-sm text-gray-500">{{ currentBookData.subtitle }}</p>
+                            <p class="text-xs text-gray-400 mt-1">共{{ currentBookData.totalLessons }}课</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentBookData.lessons && currentBookData.lessons.length > 0" class="divide-y divide-gray-100">
+                    <div v-for="lesson in currentBookData.lessons" :key="lesson.id"
+                         @click="goToLesson(currentBookData.id, lesson.id)"
+                         class="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-semibold text-gray-600">Lesson {{ lesson.indexName || lesson.id }}</span>
+                                <span v-if="isLastLearned(currentBookData.id, lesson.id)" 
+                                      class="px-2 py-0.5 bg-blue-100 text-blue-600 text-xs rounded-full">
+                                    上次学到
+                                </span>
+                            </div>
+                            <p class="text-gray-800 font-medium">{{ lesson.title }}</p>
+                            <p class="text-sm text-gray-500 mt-1">{{ lesson.titleCn }}</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+                <div v-else class="p-8 text-center text-gray-500">
+                    <i class="fas fa-book-open text-4xl mb-4 opacity-50"></i>
+                    <p>暂无课程数据</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 课程详情视图 -->
+        <div v-if="state.currentView === 'lesson' && !state.isLoading" class="bg-white min-h-screen">
+            <!-- 头部导航 -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                <div class="flex items-center justify-between mb-4">
+                    <button @click="goBack" class="p-2 hover:bg-white/20 rounded-lg transition">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <div class="flex items-center gap-3 flex-1 justify-center">
+       
+                        <h2 class="text-lg font-semibold">
+                            <span v-if="currentLessonData">Lesson {{ currentLessonData.indexName || currentLessonData.id }}</span>
+                            <span class="text-sm opacity-75">({{ state.pronunciationMode === 'uk' ? '英' : '美' }})</span>
+                        </h2>
+                        <button @click="toggleTextDisplay" 
+                        :class="['px-3 py-1.5 rounded-lg transition text-sm font-semibold',
+                                 'hover:bg-white/20 border-2',
+                                 state.textDisplayMode === 'en' || state.textDisplayMode === 'cn' || state.textDisplayMode === 'en+cn'
+                                 ? 'border-white bg-white/10' 
+                                 : 'border-transparent']"
+                        :title="state.textDisplayMode === 'en' ? '仅英文' : state.textDisplayMode === 'cn' ? '仅中文' : '英文+中文'">
+                    {{ state.textDisplayMode === 'en' ? 'EN' : state.textDisplayMode === 'cn' ? 'CN' : 'EN+CN' }}
+                </button>
+                        <button @click="toggleFontSizeDrawer" class="p-2 hover:bg-white/20 rounded-lg transition" title="字体大小">
+                          <i class="fas fa-text-height text-lg"></i>
+                       </button>
+                        <button @click="toggleSearchDrawer" class="p-2 hover:bg-white/20 rounded-lg transition" title="搜索">
+                            <i class="fas fa-search text-lg"></i>
+                        </button>
+                        <button @click="openSettings" class="p-2 hover:bg-white/20 rounded-lg transition" title="设置">
+                            <i class="fas fa-cog text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab导航 -->
+                <div class="flex gap-1 border-t border-white/20 pt-2">
+                    <button v-for="tab in [
+                        { id: 'sentences', label: '句子', icon: 'fa-list' },
+                        { id: 'words', label: '单词', icon: 'fa-book' },
+                        { id: 'practice', label: '练习', icon: 'fa-pencil-alt' }
+                    ]" :key="tab.id"
+                    @click="switchTab(tab.id)"
+                    :class="['flex-1 py-2 px-4 rounded-t-lg transition-all relative',
+                             state.activeTab === tab.id ? 'bg-white text-blue-600' : 'text-white/80 hover:text-white']">
+                        <i :class="['fas', tab.icon, 'mr-2']"></i>
+                        {{ tab.label }}
+                        <div v-if="state.activeTab === tab.id" 
+                             class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 句子Tab内容 -->
+            <div v-if="state.activeTab === 'sentences' && currentLessonData" 
+                 ref="sentencesContainer"
+                 class="pb-24">
+                <div class="divide-y divide-gray-100">
+                    <div v-for="(sentence, index) in currentLessonData.sentences" 
+                         :key="sentence.id"
+                         @click="playSentence(index)"
+                         :class="['sentence-item p-4 flex items-start gap-3 cursor-pointer',
+                                  state.currentSentenceIndex === index ? 'bg-blue-50 border-l-4 border-blue-500' : '']">
+                        <button class="mt-1 p-2 text-blue-500 hover:bg-blue-100 rounded-full transition">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <div class="flex-1">
+                            <!-- 听读模式：遮盖句子 -->
+                            <div v-if="state.readingMode === 'listen' && state.currentSentenceIndex === index && state.isPlaying" 
+                                 class="relative">
+                                <div :style="{ fontSize: state.fontSize + 'px' }" 
+                                     class="text-gray-800 font-medium mb-1 bg-gray-200 rounded px-2 py-1">
+                                    <span class="opacity-0">{{ sentence.en }}</span>
+                                </div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <i class="fas fa-headphones text-2xl text-gray-400"></i>
+                                </div>
+                            </div>
+                            <p v-else-if="state.textDisplayMode !== 'cn'"
+                               :style="{ fontSize: state.fontSize + 'px' }" 
+                               class="text-gray-800 font-medium mb-1">{{ sentence.en }}</p>
+                            <p v-if="state.textDisplayMode !== 'en' && state.readingMode !== 'listen'" 
+                               :style="{ fontSize: (state.fontSize * 0.9) + 'px' }" 
+                               class="text-gray-600" 
+                               :class="{ 'mb-1': state.textDisplayMode === 'en+cn' }">{{ sentence.cn }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 单词Tab内容 -->
+            <div v-if="state.activeTab === 'words' && currentLessonData" class="pb-24">
+                <div v-if="currentLessonData.words && currentLessonData.words.length > 0" class="divide-y divide-gray-100">
+                    <div v-for="(word, index) in currentLessonData.words" :key="word.word || index"
+                         class="p-4 hover:bg-gray-50 transition">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="text-lg font-bold text-gray-800">{{ word.word }}</h3>
+                                    <span v-if="word.phonetic" class="text-sm text-gray-500">{{ word.phonetic }}</span>
+                                </div>
+                                <p v-if="word.meaning" class="text-gray-600 mb-2">{{ word.meaning }}</p>
+                                <p v-if="word.example" class="text-sm text-gray-500 italic">例: {{ word.example }}</p>
+                            </div>
+                            <button class="p-2 text-blue-500 hover:bg-blue-100 rounded-full transition">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="p-8 text-center text-gray-500">
+                    <i class="fas fa-book text-4xl mb-4 opacity-50"></i>
+                    <p>暂无单词数据</p>
+                </div>
+            </div>
+
+            <!-- 练习Tab内容 -->
+            <div v-if="state.activeTab === 'practice' && currentLessonData" class="pb-24 p-4">
+                <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 text-center">
+                    <i class="fas fa-pencil-alt text-4xl text-purple-500 mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">练习功能</h3>
+                    <p class="text-sm text-gray-600">练习功能正在开发中，敬请期待...</p>
+                </div>
+            </div>
+
+            <!-- 底部播放控制栏 -->
+            <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg"
+                 style="max-width: 414px; margin: 0 auto;">
+                <div class="p-2">
+                    <!-- 第一行：主要控制按钮 -->
+                    <div class="flex items-center justify-between mb-3">
+                        <!-- 左侧：阅读模式 -->
+                        <button @click="toggleReadingMode" 
+                                :class="['p-2 rounded-lg transition',
+                                         state.readingMode !== 'continuous' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600']"
+                                :title="state.readingMode === 'continuous' ? '连读：自动播放下一句' : 
+                                        state.readingMode === 'point' ? '点读：只播放你点的那一句' : 
+                                        '听读：遮盖句子纯听力训练'">
+                            <i :class="['fas text-lg', 
+                                        state.readingMode === 'continuous' ? 'fa-play-circle' : 
+                                        state.readingMode === 'point' ? 'fa-hand-pointer' : 
+                                        'fa-headphones']"></i>
+                        </button>
+                        <!-- 上一课 -->
+                        <button @click="goToPreviousLesson" 
+                                class="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition text-xs"
+                                title="上一课">
+                        <i class="fas fa-angle-left mr-1"></i>
+                        <!-- 上一条语句 -->
+                        <button @click="playPrevious" 
+                                class="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition"
+                                title="上一条语句">
+                            <i class="fas fa-step-backward text-lg"></i>
+                        </button>
+
+
+                        </button>
+                        <!-- 播放或暂停 -->
+                        <button @click="togglePlay" 
+                                class="play-button w-14 h-14 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-600 transition">
+                            <i :class="['fas text-xl', state.isPlaying ? 'fa-pause' : 'fa-play']"></i>
+                        </button>
+                        
+                        <!-- 下一条语句 -->
+                        <button @click="playNext" 
+                                class="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition"
+                                title="下一条语句">
+                            <i class="fas fa-step-forward text-lg"></i>
+                        </button>
+                          <!-- 下一课 -->
+                          <button @click="goToNextLesson" 
+                                class="p-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition text-xs"
+                                title="下一课">
+                            <i class="fas fa-angle-right ml-1"></i>
+                        </button>
+                        <!-- 倍速 -->
+                        <button @click="toggleSpeedDrawer" 
+                                :class="['p-2 rounded-lg transition',
+                                         state.playbackSpeed !== 1.0 
+                                         ? 'bg-blue-500 text-white hover:bg-blue-600' 
+                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"
+                                title="倍速">
+                            <span v-if="state.playbackSpeed === 1.0" class="text-lg">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </span>
+                            <span v-else class="text-sm font-semibold">
+                                {{ state.playbackSpeed }}x
+                            </span>
+                        </button>
+                    </div>
+                   
+                
+                <!-- 提示消息 -->
+                <transition name="fade">
+                    <div v-if="state.toastMessage" 
+                         class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full mb-2 px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg z-50 whitespace-nowrap">
+                        {{ state.toastMessage }}
+                    </div>
+                </transition>
+            </div>
+
+            <!-- 倍速选择抽屉 -->
+            <transition name="slide-up">
+                <div v-if="state.showSpeedDrawer" 
+                     class="fixed inset-0 z-50 flex items-end"
+                     @click.self="closeSpeedDrawer">
+                    <!-- 遮罩层 -->
+                    <div class="absolute inset-0 bg-black/50" @click="closeSpeedDrawer"></div>
+                    
+                    <!-- 抽屉内容 -->
+                    <div class="relative w-full bg-white rounded-t-2xl shadow-xl max-h-[60vh] overflow-hidden"
+                         style="max-width: 414px; margin: 0 auto;">
+                        <!-- 拖拽指示器 -->
+                        <div class="flex justify-center pt-3 pb-2">
+                            <div class="w-12 h-1 bg-gray-300 rounded-full"></div>
+                        </div>
+                        
+                        <!-- 标题 -->
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800">选择播放倍速</h3>
+                        </div>
+                        
+                        <!-- 倍速选项 -->
+                        <div class="px-6 py-4">
+                            <div class="space-y-2">
+                                <button v-for="speed in [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]" 
+                                        :key="speed"
+                                        @click="setSpeed(speed)"
+                                        :class="['w-full py-3 px-4 rounded-lg text-left transition-all',
+                                                 state.playbackSpeed === speed 
+                                                 ? 'bg-blue-500 text-white' 
+                                                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100']">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-medium">{{ speed }}x</span>
+                                        <i v-if="state.playbackSpeed === speed" 
+                                           class="fas fa-check text-white"></i>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </transition>
+
+            <!-- 字体大小设置抽屉 -->
+            <transition name="slide-up">
+                <div v-if="state.showFontSizeDrawer" 
+                     class="fixed inset-0 z-50 flex items-end"
+                     @click.self="closeFontSizeDrawer">
+                    <!-- 遮罩层 -->
+                    <div class="absolute inset-0 bg-black/50" @click="closeFontSizeDrawer"></div>
+                    
+                    <!-- 抽屉内容 -->
+                    <div class="relative w-full bg-white rounded-t-2xl shadow-xl max-h-[40vh] overflow-hidden"
+                         style="max-width: 414px; margin: 0 auto;">
+                        <!-- 拖拽指示器 -->
+                        <div class="flex justify-center pt-3 pb-2">
+                            <div class="w-12 h-1 bg-gray-300 rounded-full"></div>
+                        </div>
+                        
+                        <!-- 标题 -->
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800">字体大小</h3>
+                        </div>
+                        
+                        <!-- 字体大小选项 -->
+                        <div class="px-6 py-4">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-700">小</span>
+                                    <input type="range" 
+                                           min="12" 
+                                           max="24" 
+                                           step="1"
+                                           v-model.number="state.fontSize"
+                                           class="flex-1 mx-4 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                    <span class="text-gray-700">大</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="text-2xl font-semibold text-blue-500">{{ state.fontSize }}px</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </transition>
+
+            <!-- 搜索界面 -->
+            <transition name="fade">
+                <div v-if="state.showSearchDrawer" 
+                     class="fixed inset-0 z-50 bg-white"
+                     style="max-width: 414px; margin: 0 auto;">
+                    <!-- 搜索头部 -->
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                        <div class="flex items-center gap-3">
+                            <button @click="closeSearchDrawer" class="p-2 hover:bg-white/20 rounded-lg transition">
+                                <i class="fas fa-arrow-left text-xl"></i>
+                            </button>
+                            <div class="flex-1 relative">
+                                <input type="text" 
+                                       v-model="state.searchQuery"
+                                       @input="performSearch"
+                                       placeholder="搜索句子..."
+                                       class="w-full px-4 py-2 pl-10 rounded-lg bg-white/20 text-white placeholder-white/70 focus:outline-none focus:bg-white/30">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-white/70"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 搜索结果 -->
+                    <div class="overflow-y-auto" style="max-height: calc(100vh - 80px);">
+                        <div v-if="state.searchResults.length === 0 && state.searchQuery" 
+                             class="p-8 text-center text-gray-500">
+                            <i class="fas fa-search text-4xl mb-4 opacity-50"></i>
+                            <p>未找到匹配的句子</p>
+                        </div>
+                        <div v-else-if="state.searchResults.length > 0" class="divide-y divide-gray-100">
+                            <div v-for="(result, index) in state.searchResults" 
+                                 :key="result.index"
+                                 @click="playSentence(result.index); closeSearchDrawer()"
+                                 class="sentence-item p-4 flex items-start gap-3 cursor-pointer hover:bg-gray-50">
+                                <button class="mt-1 p-2 text-blue-500 hover:bg-blue-100 rounded-full transition">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <div class="flex-1">
+                                    <p v-if="state.textDisplayMode !== 'cn'" class="text-gray-800 font-medium mb-1" v-html="highlightText(result.sentence.en, state.searchQuery)"></p>
+                                    <p v-if="state.textDisplayMode !== 'en'" class="text-gray-600 text-sm" :class="{ 'mt-1': state.textDisplayMode === 'en+cn' }">{{ result.sentence.cn }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="p-8 text-center text-gray-500">
+                            <i class="fas fa-search text-4xl mb-4 opacity-50"></i>
+                            <p>输入关键词开始搜索</p>
+                        </div>
+                    </div>
+                </div>
+            </transition>
+
+            <!-- 设置界面 -->
+            <transition name="slide-left">
+                <div v-if="state.showSettings" 
+                     class="fixed inset-0 z-50 bg-gray-50"
+                     style="max-width: 414px; margin: 0 auto;">
+                    <!-- 设置头部 -->
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                        <div class="flex items-center gap-3">
+                            <button @click="closeSettings" class="p-2 hover:bg-white/20 rounded-lg transition">
+                                <i class="fas fa-arrow-left text-xl"></i>
+                            </button>
+                            <h2 class="text-lg font-semibold">设置</h2>
+                        </div>
+                    </div>
+                    
+                    <!-- 设置内容 -->
+                    <div class="overflow-y-auto pb-6" style="max-height: calc(100vh - 80px);">
+                        <!-- 发音选择 -->
+                        <div class="bg-white mt-4 mx-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">发音选择</h3>
+                                <p class="text-sm text-gray-500 mb-3">选择英式发音或美式发音。</p>
+                                <div class="flex gap-2">
+                                    <button v-for="mode in ['uk', 'us']" 
+                                            :key="mode"
+                                            @click="state.pronunciationMode = mode"
+                                            :class="['flex-1 py-2 px-3 rounded-lg text-sm font-medium transition',
+                                                     state.pronunciationMode === mode 
+                                                     ? 'bg-blue-500 text-white border-2 border-white' 
+                                                     : 'bg-gray-100 text-gray-700 border-2 border-transparent']">
+                                        {{ mode === 'uk' ? '英式发音' : '美式发音' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 播放速度 -->
+                        <div class="bg-white mt-4 mx-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-800">播放速度</h3>
+                                    <button @click="toggleSpeedDrawer" 
+                                            class="px-4 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
+                                        {{ state.playbackSpeed.toFixed(2) }}x
+                                    </button>
+                                </div>
+                                <p class="text-sm text-gray-500">点击切换常用倍速,自动记住你的选择。</p>
+                            </div>
+                        </div>
+
+                        <!-- 阅读模式 -->
+                        <div class="bg-white mt-4 mx-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">阅读模式</h3>
+                                <p class="text-sm text-gray-500 mb-3">连读:自动播放下一句;点读:只播放你点的那一句;听读:遮盖句子纯听力训练。</p>
+                                <div class="flex gap-2">
+                                    <button v-for="mode in ['continuous', 'point', 'listen']" 
+                                            :key="mode"
+                                            @click="state.readingMode = mode"
+                                            :class="['flex-1 py-2 px-3 rounded-lg text-sm font-medium transition',
+                                                     state.readingMode === mode 
+                                                     ? 'bg-blue-500 text-white border-2 border-white' 
+                                                     : 'bg-gray-100 text-gray-700 border-2 border-transparent']">
+                                        {{ mode === 'continuous' ? '连读' : mode === 'point' ? '点读' : '听读' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 播完后 -->
+                        <div class="bg-white mt-4 mx-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">播完后</h3>
+                                <p class="text-sm text-gray-500 mb-3">播放结束后的行为设置。</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button v-for="mode in ['sentenceLoop', 'articleLoop', 'autoContinue', 'endPlayback']" 
+                                            :key="mode"
+                                            @click="state.afterPlaybackMode = mode"
+                                            :class="['py-2 px-3 rounded-lg text-sm font-medium transition',
+                                                     state.afterPlaybackMode === mode 
+                                                     ? 'bg-blue-500 text-white border-2 border-white' 
+                                                     : 'bg-gray-100 text-gray-700 border-2 border-transparent']">
+                                        {{ mode === 'sentenceLoop' ? '单句循环' : 
+                                           mode === 'articleLoop' ? '整篇循环' : 
+                                           mode === 'autoContinue' ? '自动续集' : '结束播放' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 自动跟随 -->
+                        <div class="bg-white mt-4 mx-4 rounded-lg shadow-sm border border-gray-200">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-800 mb-2">自动跟随</h3>
+                                <p class="text-sm text-gray-500 mb-3">播放时自动滚动定位到当前句子;关闭后不自动滚动。</p>
+                                <div class="flex gap-2">
+                                    <button v-for="mode in ['follow', 'noFollow']" 
+                                            :key="mode"
+                                            @click="state.autoFollowMode = mode"
+                                            :class="['flex-1 py-2 px-3 rounded-lg text-sm font-medium transition',
+                                                     state.autoFollowMode === mode 
+                                                     ? 'bg-blue-500 text-white border-2 border-white' 
+                                                     : 'bg-gray-100 text-gray-700 border-2 border-transparent']">
+                                        {{ mode === 'follow' ? '跟随' : '不跟随' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </transition>
+        </div>
+
+        <!-- 设置视图 -->
+        <div v-if="state.currentView === 'home' && state.activeMainTab === 'settings'" class="bg-white min-h-screen pb-20">
+            <!-- 头部 -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">设置</h2>
+                    <div class="w-10"></div>
+                </div>
+            </div>
+
+            <!-- 设置内容 -->
+            <div class="p-4">
+                <!-- 应用版本 -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-4">
+                    <div class="p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-info-circle text-blue-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800">应用版本</h3>
+                                <p class="text-sm text-gray-500">当前版本: v{{ state.appVersion }}</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- 意见反馈 -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-4">
+                    <div class="p-4">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-comment-dots text-purple-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800">意见反馈</h3>
+                                <p class="text-sm text-gray-500">帮助我们改进应用</p>
+                            </div>
+                        </div>
+                        <textarea v-model="state.feedbackText"
+                                  placeholder="请输入您的意见和建议..."
+                                  class="w-full p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  rows="4"></textarea>
+                        <button @click="submitFeedback"
+                                :disabled="!state.feedbackText.trim()"
+                                :class="['w-full mt-3 py-2 px-4 rounded-lg font-medium transition',
+                                         state.feedbackText.trim() 
+                                         ? 'bg-blue-500 text-white hover:bg-blue-600' 
+                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed']">
+                            提交反馈
+                        </button>
+                        <div v-if="state.showFeedbackSuccess" 
+                             class="mt-3 p-3 bg-green-50 text-green-600 rounded-lg text-sm text-center">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            反馈提交成功，感谢您的建议！
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户协议 -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div class="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-contract text-green-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-800">用户协议</h3>
+                                <p class="text-sm text-gray-500">查看服务条款和隐私政策</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- 关于 -->
+                <div class="mt-8 text-center text-gray-500 text-sm">
+                    <p class="mb-2">新概念英语学习</p>
+                    <p>让学习更简单，让英语更流利</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部Tab导航 -->
+        <div v-if="state.currentView === 'home' || state.currentView === 'bookList'" 
+             class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg"
+             style="max-width: 414px; margin: 0 auto;">
+            <div class="flex">
+                <button @click="switchMainTab('course')" 
+                        :class="['flex-1 py-3 px-4 flex flex-col items-center justify-center transition',
+                                 state.activeMainTab === 'course' 
+                                 ? 'text-blue-500' 
+                                 : 'text-gray-500']">
+                    <i class="fas fa-book text-xl mb-1"></i>
+                    <span class="text-xs font-medium">课程</span>
+                </button>
+                <button @click="switchMainTab('settings')" 
+                        :class="['flex-1 py-3 px-4 flex flex-col items-center justify-center transition',
+                                 state.activeMainTab === 'settings' 
+                                 ? 'text-blue-500' 
+                                 : 'text-gray-500']">
+                    <i class="fas fa-cog text-xl mb-1"></i>
+                    <span class="text-xs font-medium">设置</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 新概念英语学习APP - 逻辑层
+// 使用Vue3 Composition API
+
+const { createApp, ref, reactive, computed, onMounted, watch, nextTick } = Vue;
+
+// 课程数据 - 将从JSON文件加载
+let courseData = {
+  version: '1.0.0',
+  books: []
+};
+
+// 工具函数：将时间字符串转换为秒数
+// 格式: "00:02.71" -> 2.71秒
+function timeStringToSeconds(timeStr) {
+  if (!timeStr) return 0;
+  const parts = timeStr.split(':');
+  if (parts.length === 2) {
+    const minutes = parseInt(parts[0], 10);
+    const seconds = parseFloat(parts[1]);
+    return minutes * 60 + seconds;
+  }
+  return 0;
+}
+
+// 工具函数：转换JSON数据格式
+function transformJsonData(jsonData) {
+  return {
+    version: '1.0.0',
+    books: jsonData.map(book => ({
+      id: book.book_id,
+      title: book.book_name,
+      subtitle: book.book_subtitle,
+      totalLessons: book.book_total_lessons,
+      cover: book.book_cover,
+      lessons: book.book_lessons.map(lesson => ({
+        id: lesson.id,
+        indexName: lesson.indexName, // 保留 indexName 属性
+        title: lesson.title,
+        titleCn: lesson.titleCn,
+        audioPath: lesson.audioPath,
+        britishAudioPath: lesson.britishAudioPath,
+        sentences: lesson.sentences || [],
+        words: lesson.keyWords || []
+      }))
+    }))
+  };
+}
+
+// 应用状态管理 - 在setup函数中创建响应式状态
+
+// 创建Vue应用
+function createEnglishLearnApp() {
+  return createApp({
+    setup() {
+      // 响应式状态
+      const currentView = ref('home'); // home, bookList, lesson
+      const currentBook = ref(null);
+      const currentLesson = ref(null);
+      const activeTab = ref('sentences'); // sentences, words, practice
+      const activeMainTab = ref('course'); // course, settings
+      const lastLearnedLesson = ref({ bookId: 1, lessonId: 1 }); // 上次学习的课程
+      const isLoading = ref(true); // 数据加载状态
+      
+      // 播放器状态
+      const isPlaying = ref(false);
+      const currentSentenceIndex = ref(0);
+      const playbackSpeed = ref(1.0);
+      const sentenceLoopMode = ref(false); // 句子重复模式
+      const bookLoopMode = ref(false); // 整册循环模式（true=整册循环，false=整篇循环）
+      const showChinese = ref(true);
+      const textDisplayMode = ref('en+cn'); // 文字展示模式: 'en'(仅英文), 'en+cn'(英文+中文), 'cn'(仅中文)
+      const toastMessage = ref(''); // 提示消息
+      const showSpeedDrawer = ref(false); // 倍速抽屉显示状态
+      const showFontSizeDrawer = ref(false); // 字体大小抽屉显示状态
+      const fontSize = ref(16); // 字体大小，默认16px
+      const showSearchDrawer = ref(false); // 搜索界面显示状态
+      const searchQuery = ref(''); // 搜索关键词
+      const searchResults = ref([]); // 搜索结果
+      const showSettings = ref(false); // 设置界面显示状态
+      const readingMode = ref('continuous'); // 阅读模式: continuous(连读), point(点读), listen(听读)
+      const afterPlaybackMode = ref('endPlayback'); // 播完后模式: sentenceLoop(单句循环), articleLoop(整篇循环), autoContinue(自动续集), endPlayback(结束播放)
+      const autoFollowMode = ref('noFollow'); // 自动跟随模式: follow(跟随), noFollow(不跟随)
+      const pronunciationMode = ref('us'); // 发音模式: 'us'(美式), 'uk'(英式)
+      
+      // 音频播放器
+      let audioPlayer = null;
+      let currentAudioPath = null;
+      let sentenceEndTimer = null;
+      let toastTimer = null;
+      
+      // DOM引用
+      const sentencesContainer = ref(null);
+      const sentenceRefs = reactive({});
+      
+      // 设置页状态
+      const appVersion = ref('1.0.0');
+      const feedbackText = ref('');
+      const showFeedbackSuccess = ref(false);
+      
+      // 组合state对象供模板使用
+      const state = reactive({
+        currentView,
+        currentBook,
+        currentLesson,
+        activeTab,
+        activeMainTab,
+        lastLearnedLesson,
+        isLoading,
+        isPlaying,
+        currentSentenceIndex,
+        playbackSpeed,
+        sentenceLoopMode,
+        bookLoopMode,
+        showChinese,
+        textDisplayMode,
+        appVersion,
+        feedbackText,
+        showFeedbackSuccess,
+        toastMessage,
+        showSpeedDrawer,
+        showFontSizeDrawer,
+        fontSize,
+        showSearchDrawer,
+        searchQuery,
+        searchResults,
+        showSettings,
+        readingMode,
+        afterPlaybackMode,
+        autoFollowMode,
+        pronunciationMode
+      });
+      
+      // 显示提示消息
+      const showToast = (message) => {
+        state.toastMessage = message;
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          state.toastMessage = '';
+        }, 2000);
+      };
+      
+      // 初始化音频播放器
+      const initAudioPlayer = () => {
+        if (!audioPlayer) {
+          audioPlayer = new Audio();
+          audioPlayer.preload = 'auto';
+          
+          // 监听播放结束事件
+          audioPlayer.addEventListener('ended', () => {
+            handleAudioEnded();
+          });
+          
+          // 监听时间更新事件，用于自动播放下一句
+          audioPlayer.addEventListener('timeupdate', () => {
+            checkSentenceProgress();
+          });
+        }
+      };
+      
+      // 检查句子播放进度
+      const checkSentenceProgress = () => {
+        if (!currentLessonData.value || !audioPlayer) return;
+        
+        // 如果是点读模式，不自动播放下一句
+        if (state.readingMode === 'point') return;
+        
+        const sentences = currentLessonData.value.sentences || [];
+        if (sentences.length === 0) return;
+        
+        const currentTime = audioPlayer.currentTime;
+        const currentSentence = sentences[state.currentSentenceIndex];
+        
+        if (currentSentence && currentSentence.timeEnd) {
+          const endTime = timeStringToSeconds(currentSentence.timeEnd);
+          if (currentTime >= endTime) {
+            // 当前句子播放完毕
+            // 根据播完后模式处理
+            if (state.afterPlaybackMode === 'sentenceLoop') {
+              // 单句循环：重复播放当前句子
+              playSentenceAudio(state.currentSentenceIndex);
+            } else if (state.currentSentenceIndex < sentences.length - 1) {
+              // 自动播放下一句（连读模式）
+              if (state.readingMode === 'continuous') {
+                playSentenceAudio(state.currentSentenceIndex + 1);
+              }
+            } else {
+              // 最后一句话播放完毕
+              handleLessonEnd();
+            }
+          }
+        }
+      };
+      
+      // 处理课程播放结束
+      const handleLessonEnd = () => {
+        if (state.afterPlaybackMode === 'articleLoop') {
+          // 整篇循环：从头开始播放当前课程
+          playFromStart();
+        } else if (state.afterPlaybackMode === 'autoContinue') {
+          // 自动续集：播放下一课（自动播放）
+          goToNextLesson(true);
+        } else if (state.afterPlaybackMode === 'endPlayback') {
+          // 结束播放：停止播放
+          if (audioPlayer) {
+            audioPlayer.pause();
+          }
+          state.isPlaying = false;
+        } else if (state.afterPlaybackMode === 'sentenceLoop') {
+          // 单句循环：重复播放最后一句
+          const sentences = currentLessonData.value?.sentences || [];
+          if (sentences.length > 0) {
+            playSentenceAudio(sentences.length - 1);
+          }
+        }
+      };
+      
+      // 处理音频播放结束
+      const handleAudioEnded = () => {
+        if (state.afterPlaybackMode === 'articleLoop') {
+          // 整篇循环：从头开始播放
+          playFromStart();
+        } else if (state.afterPlaybackMode === 'autoContinue') {
+          // 自动续集：播放下一课（自动播放）
+          goToNextLesson(true);
+        } else if (state.afterPlaybackMode === 'endPlayback') {
+          // 结束播放：停止播放
+          state.isPlaying = false;
+        } else if (state.afterPlaybackMode === 'sentenceLoop') {
+          // 单句循环：重复播放当前句子
+          playSentenceAudio(state.currentSentenceIndex);
+        }
+      };
+      
+      // 加载并播放音频
+      const loadAudio = (audioPath) => {
+        if (!audioPath) return false;
+        
+        initAudioPlayer();
+        
+        // 如果音频路径改变，需要重新加载
+        if (currentAudioPath !== audioPath) {
+          audioPlayer.src = audioPath;
+          currentAudioPath = audioPath;
+          audioPlayer.load();
+        }
+        
+        return true;
+      };
+      
+      // 获取当前音频路径（根据发音模式）
+      const getCurrentAudioPath = () => {
+        if (!currentLessonData.value) return null;
+        if (state.pronunciationMode === 'uk' && currentLessonData.value.britishAudioPath) {
+          return currentLessonData.value.britishAudioPath;
+        }
+        return currentLessonData.value.audioPath;
+      };
+      
+      // 从头播放课程音频
+      const playFromStart = () => {
+        const audioPath = getCurrentAudioPath();
+        console.log('audioPath', audioPath);
+        if (!audioPath) {
+          console.warn('课程音频路径不存在');
+          return;
+        }
+        if (loadAudio(audioPath)) {
+          audioPlayer.currentTime = 0;
+          audioPlayer.playbackRate = state.playbackSpeed;
+          audioPlayer.play().catch(err => {
+            console.error('播放音频失败:', err);
+            state.isPlaying = false;
+          });
+          state.isPlaying = true;
+          state.currentSentenceIndex = 0;
+        }
+      };
+      
+      // 播放指定句子
+      const playSentenceAudio = (sentenceIndex) => {
+        const audioPath = getCurrentAudioPath();
+        if (!audioPath) {
+          console.warn('课程音频路径不存在');
+          return;
+        }
+        
+        if (!currentLessonData.value) {
+          console.warn('课程数据不存在');
+          return;
+        }
+        
+        const sentences = currentLessonData.value.sentences || [];
+        if (sentenceIndex < 0 || sentenceIndex >= sentences.length) {
+          console.warn('句子索引超出范围');
+          return;
+        }
+        
+        const sentence = sentences[sentenceIndex];
+        if (!sentence || !sentence.timeStart) {
+          console.warn('句子时间信息不存在');
+          return;
+        }
+        if (loadAudio(audioPath)) {
+          const startTime = timeStringToSeconds(sentence.timeStart);
+          audioPlayer.currentTime = startTime;
+          audioPlayer.playbackRate = state.playbackSpeed;
+          audioPlayer.play().catch(err => {
+            console.error('播放音频失败:', err);
+            state.isPlaying = false;
+          });
+          state.isPlaying = true;
+          state.currentSentenceIndex = sentenceIndex;
+          
+          // 如果有结束时间，设置定时器
+          if (sentence.timeEnd) {
+            const endTime = timeStringToSeconds(sentence.timeEnd);
+            const duration = endTime - startTime;
+            
+            // 清除之前的定时器
+            if (sentenceEndTimer) {
+              clearTimeout(sentenceEndTimer);
+            }
+            
+            // 设置定时器，在句子结束时自动停止或播放下一句
+            sentenceEndTimer = setTimeout(() => {
+              // 根据阅读模式和播完后模式处理
+              if (state.readingMode === 'point') {
+                // 点读模式：播放完当前句子后停止
+                state.isPlaying = false;
+                if (audioPlayer) {
+                  audioPlayer.pause();
+                }
+              } else if (state.afterPlaybackMode === 'sentenceLoop') {
+                // 单句循环：重复播放当前句子
+                playSentenceAudio(sentenceIndex);
+              } else if (sentenceIndex < sentences.length - 1 && state.readingMode === 'continuous') {
+                // 连读模式：自动播放下一句
+                playSentenceAudio(sentenceIndex + 1);
+              } else {
+                // 最后一句话，根据播完后模式决定
+                handleLessonEnd();
+              }
+            }, duration * 1000);
+          }
+        }
+      };
+      
+      // 计算属性
+      const currentBookData = computed(() => {
+        if (!state.currentBook) return null;
+        return courseData.books.find(b => b.id === state.currentBook);
+      });
+      
+      const currentLessonData = computed(() => {
+        if (!state.currentLesson || !currentBookData.value) return null;
+        const lesson = currentBookData.value.lessons.find(l => l.id === state.currentLesson);
+        return lesson;
+      });
+      
+      // 监听课程变化，重置播放器
+      watch(() => state.currentLesson, (newLesson, oldLesson) => {
+        if (newLesson !== oldLesson && audioPlayer) {
+          // 停止当前播放
+          audioPlayer.pause();
+          state.isPlaying = false;
+          currentAudioPath = null;
+          if (sentenceEndTimer) {
+            clearTimeout(sentenceEndTimer);
+            sentenceEndTimer = null;
+          }
+        }
+      });
+      
+      // 监听播放速度变化
+      watch(() => state.playbackSpeed, (newSpeed) => {
+        if (audioPlayer) {
+          audioPlayer.playbackRate = newSpeed;
+        }
+      });
+      
+      // 监听发音模式变化，重新加载音频
+      watch(() => state.pronunciationMode, () => {
+        if (audioPlayer && currentLessonData.value) {
+          const audioPath = getCurrentAudioPath();
+          if (audioPath) {
+            const wasPlaying = state.isPlaying;
+            const currentTime = audioPlayer.currentTime;
+            
+            audioPlayer.pause();
+            audioPlayer.src = audioPath;
+            audioPlayer.load();
+            
+            if (wasPlaying) {
+              // 如果之前正在播放，继续播放
+              audioPlayer.currentTime = currentTime;
+              audioPlayer.play().catch(err => {
+                console.error('播放音频失败:', err);
+                state.isPlaying = false;
+              });
+            }
+          }
+        }
+      });
+      
+      // 监听当前句子索引变化，实现自动跟随
+      watch(() => state.currentSentenceIndex, async (newIndex) => {
+        if (state.autoFollowMode === 'follow') {
+          await nextTick();
+          // 使用querySelector查找当前句子元素
+          const sentenceElements = document.querySelectorAll('.sentence-item');
+          if (sentenceElements[newIndex]) {
+            sentenceElements[newIndex].scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+          }
+        }
+      });
+      
+      const isLastLearned = (bookId, lessonId) => {
+        return state.lastLearnedLesson.bookId === bookId && 
+               state.lastLearnedLesson.lessonId === lessonId;
+      };
+      
+      // 方法
+      const goToHome = () => {
+        state.currentView = 'home';
+        state.currentBook = null;
+        state.currentLesson = null;
+        state.activeTab = 'sentences';
+        state.activeMainTab = 'course';
+      };
+      
+      const goBack = () => {
+        // 从课程详情页返回时，返回到课程列表页
+        if (state.currentView === 'lesson' && state.currentBook) {
+          state.currentView = 'bookList';
+          state.currentLesson = null;
+          state.activeTab = 'sentences';
+        } else {
+          // 其他情况返回到主页
+          goToHome();
+        }
+      };
+      
+      const goToBookList = (bookId) => {
+        state.currentBook = bookId;
+        state.currentView = 'bookList';
+      };
+      
+      const goToLesson = (bookId, lessonId) => {
+        state.currentBook = bookId;
+        state.currentLesson = lessonId;
+        state.currentView = 'lesson';
+        state.activeTab = 'sentences';
+        state.currentSentenceIndex = 0;
+        // 更新上次学习记录
+        state.lastLearnedLesson = { bookId, lessonId };
+      };
+      
+      const switchMainTab = (tab) => {
+        state.activeMainTab = tab;
+        state.currentView = 'home';
+        // 切换到设置时，清除课程相关状态
+        if (tab === 'settings') {
+          state.currentBook = null;
+          state.currentLesson = null;
+        } else if (tab === 'course') {
+          // 切换到课程tab时，如果之前在bookList，返回到册数选择页
+          state.currentBook = null;
+        }
+      };
+      
+      const switchTab = (tab) => {
+        state.activeTab = tab;
+      };
+      
+      const togglePlay = () => {
+        if (!currentLessonData.value) return;
+        
+        if (state.isPlaying) {
+          // 暂停播放
+          if (audioPlayer) {
+            audioPlayer.pause();
+          }
+          state.isPlaying = false;
+          if (sentenceEndTimer) {
+            clearTimeout(sentenceEndTimer);
+            sentenceEndTimer = null;
+          }
+        } else {
+          // 开始播放
+          if (audioPlayer && audioPlayer.src && audioPlayer.currentTime > 0) {
+            // 如果音频已加载且已播放过，继续播放
+            audioPlayer.play().catch(err => {
+              console.error('播放音频失败:', err);
+              state.isPlaying = false;
+            });
+            state.isPlaying = true;
+          } else {
+            // 从头开始播放
+            playFromStart();
+          }
+        }
+      };
+      
+      const playPrevious = () => {
+        if (state.currentSentenceIndex > 0) {
+          playSentence(state.currentSentenceIndex - 1);
+        }
+      };
+      
+      const playNext = () => {
+        const sentences = currentLessonData.value?.sentences || [];
+        if (state.currentSentenceIndex < sentences.length - 1) {
+          playSentence(state.currentSentenceIndex + 1);
+        }
+      };
+      
+      const playSentence = (index) => {
+        if (!currentLessonData.value) return;
+        
+        const sentences = currentLessonData.value.sentences || [];
+        if (index < 0 || index >= sentences.length) return;
+        
+        state.currentSentenceIndex = index;
+        playSentenceAudio(index);
+      };
+      
+      // 切换阅读模式（循环切换：连读 -> 点读 -> 听读 -> 连读）
+      const toggleReadingMode = () => {
+        const modes = ['continuous', 'point', 'listen'];
+        const currentIndex = modes.indexOf(state.readingMode);
+        const nextIndex = (currentIndex + 1) % modes.length;
+        state.readingMode = modes[nextIndex];
+        
+        // 显示当前模式提示
+        const modeNames = {
+          'continuous': '连读模式',
+          'point': '点读模式',
+          'listen': '听读模式'
+        };
+        showToast(modeNames[state.readingMode]);
+      };
+      
+      // 切换整册/整篇循环模式
+      const toggleBookLoop = () => {
+        state.bookLoopMode = !state.bookLoopMode;
+      };
+      
+      // 获取上一课
+      const goToPreviousLesson = (autoPlay = false) => {
+        if (!currentBookData.value || !state.currentLesson) return;
+        
+        const lessons = currentBookData.value.lessons || [];
+        const currentIndex = lessons.findIndex(l => l.id === state.currentLesson);
+        
+        if (currentIndex > 0) {
+          // 有上一课
+          const previousLesson = lessons[currentIndex - 1];
+          const wasPlaying = state.isPlaying;
+          goToLesson(state.currentBook, previousLesson.id);
+          // 如果之前正在播放，自动开始播放新课程
+          if (autoPlay || wasPlaying) {
+            setTimeout(() => {
+              playFromStart();
+            }, 100);
+          }
+        } else {
+          // 已经是第一课
+          if (!autoPlay) {
+            showToast('已经是第一课了');
+          }
+        }
+      };
+      
+      // 获取下一课
+      const goToNextLesson = (autoPlay = false) => {
+        if (!currentBookData.value || !state.currentLesson) return;
+        
+        const lessons = currentBookData.value.lessons || [];
+        const currentIndex = lessons.findIndex(l => l.id === state.currentLesson);
+        
+        if (currentIndex < lessons.length - 1) {
+          // 有下一课
+          const nextLesson = lessons[currentIndex + 1];
+          const wasPlaying = state.isPlaying;
+          goToLesson(state.currentBook, nextLesson.id);
+          // 如果之前正在播放，自动开始播放新课程
+          if (autoPlay || wasPlaying) {
+            setTimeout(() => {
+              playFromStart();
+            }, 100);
+          }
+        } else {
+          // 已经是最后一课
+          if (state.bookLoopMode) {
+            // 整册循环模式：回到第一课
+            const firstLesson = lessons[0];
+            const wasPlaying = state.isPlaying;
+            goToLesson(state.currentBook, firstLesson.id);
+            // 如果之前正在播放，自动开始播放新课程
+            if (autoPlay || wasPlaying) {
+              setTimeout(() => {
+                playFromStart();
+              }, 100);
+            }
+          } else {
+            if (!autoPlay) {
+              showToast('已经是最后一课了');
+            }
+          }
+        }
+      };
+      
+      // 打开/关闭倍速抽屉
+      const toggleSpeedDrawer = () => {
+        state.showSpeedDrawer = !state.showSpeedDrawer;
+      };
+      
+      // 关闭倍速抽屉
+      const closeSpeedDrawer = () => {
+        state.showSpeedDrawer = false;
+      };
+      
+      // 设置播放倍速
+      const setSpeed = (speed) => {
+        state.playbackSpeed = speed;
+        closeSpeedDrawer();
+      };
+      
+      // 打开/关闭字体大小抽屉
+      const toggleFontSizeDrawer = () => {
+        state.showFontSizeDrawer = !state.showFontSizeDrawer;
+      };
+      
+      // 关闭字体大小抽屉
+      const closeFontSizeDrawer = () => {
+        state.showFontSizeDrawer = false;
+      };
+      
+      // 打开/关闭搜索界面
+      const toggleSearchDrawer = () => {
+        state.showSearchDrawer = !state.showSearchDrawer;
+        if (state.showSearchDrawer) {
+          state.searchQuery = '';
+          state.searchResults = [];
+        }
+      };
+      
+      // 关闭搜索界面
+      const closeSearchDrawer = () => {
+        state.showSearchDrawer = false;
+        state.searchQuery = '';
+        state.searchResults = [];
+      };
+      
+      // 执行搜索
+      const performSearch = () => {
+        if (!currentLessonData.value || !state.searchQuery.trim()) {
+          state.searchResults = [];
+          return;
+        }
+        
+        const query = state.searchQuery.trim().toLowerCase();
+        const sentences = currentLessonData.value.sentences || [];
+        const results = [];
+        
+        sentences.forEach((sentence, index) => {
+          const enText = sentence.en ? sentence.en.toLowerCase() : '';
+          const cnText = sentence.cn ? sentence.cn.toLowerCase() : '';
+          
+          if (enText.includes(query) || cnText.includes(query)) {
+            results.push({
+              index: index,
+              sentence: sentence
+            });
+          }
+        });
+        
+        state.searchResults = results;
+      };
+      
+      // 高亮搜索关键词
+      const highlightText = (text, query) => {
+        if (!query || !text) return text;
+        const regex = new RegExp(`(${query})`, 'gi');
+        return text.replace(regex, '<mark class="bg-yellow-300">$1</mark>');
+      };
+      
+      // 打开设置界面
+      const openSettings = () => {
+        state.showSettings = true;
+      };
+      
+      // 关闭设置界面
+      const closeSettings = () => {
+        state.showSettings = false;
+      };
+      
+      // 显示快捷键说明
+      const showShortcuts = () => {
+        showToast('快捷键功能开发中...');
+      };
+      
+      const toggleLanguage = () => {
+        state.showChinese = !state.showChinese;
+      };
+      
+      // 切换文字展示模式（循环切换：EN -> EN+CN -> CN -> EN）
+      const toggleTextDisplay = () => {
+        const modes = ['en', 'en+cn', 'cn'];
+        const currentIndex = modes.indexOf(state.textDisplayMode);
+        const nextIndex = (currentIndex + 1) % modes.length;
+        state.textDisplayMode = modes[nextIndex];
+      };
+      
+      const submitFeedback = () => {
+        if (state.feedbackText.trim()) {
+          // 模拟提交反馈
+          state.showFeedbackSuccess = true;
+          setTimeout(() => {
+            state.showFeedbackSuccess = false;
+            state.feedbackText = '';
+          }, 3000);
+        }
+      };
+      
+      // 加载JSON数据
+      const loadCourseData = async () => {
+        try {
+          state.isLoading = true;
+          const response = await fetch('learn_data/v2/learn_data_parsed.json');
+          if (!response.ok) {
+            throw new Error('加载数据失败');
+          }
+          const jsonData = await response.json();
+          const transformedData = transformJsonData(jsonData);
+          courseData.books = transformedData.books;
+          console.log('课程数据加载成功', courseData);
+        } catch (error) {
+          console.error('加载课程数据失败:', error);
+          // 如果加载失败，使用空数据
+          courseData.books = [];
+        } finally {
+          state.isLoading = false;
+        }
+      };
+      
+      // 初始化
+      onMounted(() => {
+        // 加载JSON数据
+        loadCourseData();
+        console.log('App initialized');
+      });
+      
+      return {
+        state,
+        courseData,
+        currentBookData,
+        currentLessonData,
+        isLastLearned,
+        goToHome,
+        goBack,
+        goToBookList,
+        goToLesson,
+        switchMainTab,
+        switchTab,
+        togglePlay,
+        playPrevious,
+        playNext,
+        playSentence,
+        toggleReadingMode,
+        toggleBookLoop,
+        goToPreviousLesson,
+        goToNextLesson,
+        toggleSpeedDrawer,
+        closeSpeedDrawer,
+        setSpeed,
+        toggleFontSizeDrawer,
+        closeFontSizeDrawer,
+        toggleSearchDrawer,
+        closeSearchDrawer,
+        performSearch,
+        highlightText,
+        openSettings,
+        closeSettings,
+        showShortcuts,
+        toggleLanguage,
+        toggleTextDisplay,
+        submitFeedback,
+        showToast
+      };
+    }
+  });
+}
+
+// 创建 EnglishLearnApp 对象供全局使用
+const EnglishLearnApp = {
+  createApp: createEnglishLearnApp
+};
+
+// 初始化应用
+const app = EnglishLearnApp.createApp();
+app.mount('#app');
+    </script>
+</body>
+</html>

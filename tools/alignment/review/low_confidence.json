@@ -1,0 +1,16 @@
+[
+ {
+  "bookId": 2,
+  "lessonId": 52,
+  "voice": "uk",
+  "confidence": 0.734,
+  "matchRate": 0.62
+ },
+ {
+  "bookId": 2,
+  "lessonId": 53,
+  "voice": "uk",
+  "confidence": 0.779,
+  "matchRate": 0.684
+ }
+]

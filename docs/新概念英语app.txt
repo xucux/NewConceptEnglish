@@ -1,0 +1,77 @@
+我想开发一个使用本地离线资源的，能够听《新概念英语》书籍内容的APP，你需要帮我实现这个系统，并通过以下方式帮我完成所有原型的设计： 
+1、app名称叫新概念英语学习
+3、离线资源mp3和lrc当前存在目录learn_data中
+3.1、learn_data中还包含一个json数据，json数据包含离线资源目录的所有资源路径和名称，包含当前资源包的版本号，请构建号合适的json数据。未来lean_data将作为zip包放置到云端，提供app下载。
+4、界面设计是有两个tab,一个主页（主要展示课程列表），一个设置（应用版本、意见反馈、用户协议）
+5、结合提供的界面参考（参考图请勿完全照搬）和当前要求，以产品经理的视角去规划系统的功能、页面和交互； 
+6、作为设计师思考这些原型界面的设计，并以设计师的视角去输出完整的UI/UX； 
+7、使用html在一个界面上生成所有的原型界面，文件命名为:english_learn_app_prototype.html，可以使用FontAwesome等开源图标库，让原型显得更精美和接近真实 
+8、引入tailwindcss来完成，而不是变成style样式
+9、图片使用unsplash 我希望这些界面是需要能直接拿去进行开发的
+10、原型逻辑交互引入vue3实现
+
+你是一名懂得flutter开发APP的工程师，也懂一点vue3的知识，现在需要你根据english_learn_app_prototype.html原型功能实现新概念英语学习APP
+1、参考english_learn_app_prototype.html原型实现app
+2、离线资源需要通过远程链接下载，每次进入app会调用更新接口，获取最新版本号，和本地离线资源版本号做对比
+3、离线资源包是一个zip，如名称为learn_data_1.0.0.zip，下载后需要解压并读取里面的json数据，后续app使用时也会用到mp3数据
+4、使用sql_lite作为app本地存储设置，历史记录
+
+
+你是一个uniapp开发者，熟悉前端和uniapp开发相关知识，请参考原型设计，制作新概念英语学习APP
+注意：uniapp项目目录是uniapp-nce-app
+0、遵循uniapp项目架构和语法，最好先设计目录分层，尽量复用组件
+1、底部tabBar使用uniapp的官方配置，一个是课程tabBar,一个是我的tabBar,我的页面主要展示关于和配置离线资源地址，默认地址是：http://127.0.0.1:5501/learn_data.zip，可以手动下载资源
+2、课程页面基本参考原型界面english_learn_app_prototype.html的功能和交互逻辑，唯一不同的是数据的读取，请看下面的提示
+3、本项目用的数据基本为离线数据，数据来源离线资源压缩包（zip格式），APP解压后，读取解压目录下的learn_data的config.json，查找资源目录path，最终读取资源目录下的learn_data_parsed.json
+4、首次进入时，界面没有数据，需要去我的界面手动下载资源，如果下载失败，或者读取失败，请在设置界面展示异常
+5、icon图标可以使用的LimeIcon 图标，这是官方文档https://limeui.netlify.app/components/icon.html，该组件已经安装，直接使用即可
+6、尽量使用rpx单位，优化整体界面各个元素达到协调的情况
+7、使用setup语法糖，规范使用vue3编程语言
+8、项目尽量使用flex布局，减少block用法
+9、涉及到文件读取，解压的逻辑，请参考uniapp提供的html5+语法，并做好编译隔离“#ifndef APP-PLUS”，规范参考https://www.html5plus.org/doc/h5p.html
+
+
+在java_parse_project中，创建一个使用jdk1.8、maven的基础java项目
+// 实现解析读取learn_data目录下的所有文件
+// 将mp3和lrc文件进行解析，解析出文件名、路径、时长、lrc内容;另外由于lrc是英文内容，还需要使用腾讯翻译api进行翻译，翻译成中文，将其加入到cn中
+// 将解析出的数据保存到json文件中
+// 解析出的json文件格式为：
+[
+    {
+        "book_id": 1,
+        "book_name": "新概念英语第1册",
+        "book_subtitle": "英语初阶",
+        "book_total_lessons": 72,
+        "book_cover": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400&h=400&fit=crop",
+        "book_lessons": [
+            {
+                "id": 1,
+                "title": "Lesson 001-002 Execuse Me?'",
+                "titleCn": "第1课 对不起!",
+                "audioPath":"learn_data/no1/001-002－Excuse Me.MP3"
+                "sentences": [
+                    {
+                        "id": 1,
+                        "en": "Lesson 1",
+                        "cn": "第1课",
+                        "timeStart":"00:00.61",
+                        "timeEnd":"00:02.70"
+                    },
+                    {
+                        "id": 2,
+                        "en": "Excuse me!",
+                        "cn": "打扰一下",
+                        "timeStart":"00:02.71",
+                        "timeEnd":"00:05.60"
+                    }
+                    // ......
+                ],
+                "keyWords":[
+                     { word: 'hello', phonetic: '/həˈloʊ/', meaning: '你好', example: 'Hello, Helen.' },
+                        // .......
+                ]
+            }
+        ]
+    },
+   //......
+]
