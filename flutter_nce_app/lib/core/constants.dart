@@ -4,9 +4,12 @@ library;
 const String kAppName = '新概念英语学习';
 const String kAppVersion = '0.3.0';
 
-/// 资源清单默认地址：Android 模拟器访问宿主机 localhost 的别名。
-/// 真机请在「离线资源管理」里改成电脑局域网地址（资源服务启动时会打印）。
-const String kDefaultManifestUrl = 'http://10.0.2.2:8000/manifest.json';
+/// 资源清单默认地址：GitHub 仓库 raw 直链（默认发布通道，公开仓库匿名可下）。
+/// 由 tools/publish_resources.py 发布到 resources-v* Release 后，
+/// 将清单提交到仓库 resource-manifest/ 目录生成。
+/// 用户可在「离线资源管理」页自行改成本地资源服务等其他地址。
+const String kDefaultManifestUrl =
+    'https://raw.githubusercontent.com/xucux/NewConceptEnglish/main/resource-manifest/manifest.json';
 
 const String kPrefManifestUrl = 'resource.manifestUrl';
 

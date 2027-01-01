@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../core/network/resource_url_config.dart';
 import '../../../core/storage/pack_models.dart';
 import '../../books/presentation/widgets/book_cover.dart';
@@ -88,8 +87,8 @@ class DownloadsPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '本地资源服务启动后终端会打印局域网地址，形如 http://192.168.x.x:8000/manifest.json；'
-                      'Android 模拟器可用 $kDefaultManifestUrl。',
+                      '默认使用内置 GitHub 直链（清单与资源包发布在 GitHub Release）；'
+                      '本地资源服务启动后终端会打印局域网地址，形如 http://192.168.x.x:8000/manifest.json，可改为该地址。',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.5,
