@@ -28,6 +28,11 @@ docker compose up -d --build                     # 资源卷默认挂载 ../tool
 curl http://127.0.0.1:8080/health
 ```
 
+> 制品发布（`.github/workflows/release.yml`）：推送到 GitHub 后，打 `v*` tag 会自动构建
+> `ghcr.io/<owner>/nce-server` 双架构镜像（amd64/arm64）与 linux amd64/arm64 静态二进制
+> （挂 GitHub Release，含 `checksums.txt`）。服务器可 `docker run ghcr.io/<owner>/nce-server:latest`
+> 或下载二进制直接运行，无需现场构建。
+
 App 内：
 - 离线资源 → 资源地址填 `http://<服务器IP>:8080/manifest.json`
 - 设置 → 账号与同步 → 服务端地址填 `http://<服务器IP>:8080` → 注册 / 登录 → 开启「开启用户信息服务端托管」

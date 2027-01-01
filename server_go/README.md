@@ -61,6 +61,28 @@ curl http://127.0.0.1:8080/health
 ```
 
 - 镜像分两阶段：`golang:1.26-alpine` 静态编译 → `alpine:3.20` 运行（非 root 用户 `nce`，uid 10001），内置 `HEALTHCHECK` 调 `/health`。
+
+### 通过 GitHub 制品部署（无需本机装 Go / 现场 build）
+
+- **GHCR 镜像（amd64 + arm64）**：推送 `v*` tag（如 `v1.2.0`）后，`.github/workflows/release.yml` 会自动构建并推送
+  `ghcr.io/<owner>/nce-server:{1.2.0,1.2,1,latest}`。服务器直接：
+
+  ```bash
+  docker run -d --name nce-server --restart unless-stopped -p 8080:8080     -v /srv/nce/data:/data -v /srv/nce/dist:/dist:ro     ghcr.io/<owner>/nce-server:latest
+  ```
+
+  （首次发布后 GitHub 上的 Package 默认私有，可在 Packages 页面手动改为 public；私有时服务器需
+  `docker login ghcr.io`。compose 部署也可以把 `image:` 改成 GHCR 地址并去掉 `build:`。）
+- **二进制 Release**：同一 tag workflow 会交叉编译 `nce-server_linux-amd64` / `nce-server_linux-arm64`
+  静态二进制（含 `checksums.txt`）挂到 GitHub Release，服务器不需要装 Docker：
+
+  ```bash
+  wget https://github.com/<owner>/<repo>/releases/download/v1.2.0/nce-server_linux-amd64
+  chmod +x nce-server_linux-amd64
+  ./nce-server_linux-amd64 -addr :8080 -data ./data -dist /srv/nce/dist
+  ```
+
+- 触发前提：本地 git 仓库需先推送到 GitHub（`git remote add origin … && git push -u origin main --tags`）。
 - 数据卷：`./data:/data`（内嵌数据库 `nce.db` 持久化）；资源卷：`../tools/dist:/dist:ro`。
 - 升级：重新 `docker compose up -d --build`，数据在 `./data` 不受影响。
 - 备份：停服复制 `data/nce.db`（或在线用 `bbolt` 工具做快照）即可，单文件包含全部用户与同步数据。
