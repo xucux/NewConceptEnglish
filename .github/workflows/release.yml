@@ -99,9 +99,13 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      # pattern 过滤掉 buildx 的 GHA 缓存工件（*.dockerbuild，非 zip，下载必失败）
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: |
+            nce-server_*
+            android-apk_*
           merge-multiple: true
 
       - name: Checksums
