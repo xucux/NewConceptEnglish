@@ -105,12 +105,13 @@ jobs:
           path: dist
           pattern: |
             nce-server_*
-            android-apk_*
+            android-apk_v*
           merge-multiple: true
 
       - name: Checksums
         run: |
           cd dist
+          ls -lh
           sha256sum nce-server_* *.apk | tee checksums.txt
 
       - name: Create release
