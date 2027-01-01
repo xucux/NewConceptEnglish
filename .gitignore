@@ -29,6 +29,9 @@ tools/.env
 *.apk
 *.aab
 
+# CI 打包产物暂存目录
+flutter_nce_app/dist-apk/
+
 # 系统 / 编辑器
 .DS_Store
 Thumbs.db

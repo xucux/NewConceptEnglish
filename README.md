@@ -29,9 +29,11 @@ curl http://127.0.0.1:8080/health
 ```
 
 > 制品发布（`.github/workflows/release.yml`）：推送到 GitHub 后，打 `v*` tag 会自动构建
-> `ghcr.io/<owner>/nce-server` 双架构镜像（amd64/arm64）与 linux amd64/arm64 静态二进制
-> （挂 GitHub Release，含 `checksums.txt`）。服务器可 `docker run ghcr.io/<owner>/nce-server:latest`
-> 或下载二进制直接运行，无需现场构建。
+> `ghcr.io/<owner>/nce-server` 双架构镜像（amd64/arm64）、linux amd64/arm64 静态二进制，以及
+> **Android APK（universal / arm64-v8a / armeabi-v7a）**，全部挂到同一个 GitHub Release（含 `checksums.txt`）。
+> APK 签名：在仓库 secrets 配 `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` /
+> `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` 即用正式 keystore 签名；不配置则回退 debug 签名。
+> 服务器可 `docker run ghcr.io/<owner>/nce-server:latest` 或下载二进制直接运行，无需现场构建。
 
 App 内：
 - 离线资源 → 资源地址填 `http://<服务器IP>:8080/manifest.json`
