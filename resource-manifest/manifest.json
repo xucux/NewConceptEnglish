@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 3,
+  "dataVersion": 6,
+  "minAppVersion": "0.1.0",
+  "latestAppVersion": "0.2.0",
+  "generatedAt": "2027-01-01T03:11:04Z",
+  "books": [
+    {
+      "bookId": 1,
+      "title": "新概念英语第1册",
+      "subtitle": "英语初阶",
+      "coverUrl": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400&h=400&fit=crop",
+      "coverFile": "cover.jpg",
+      "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE1.zip",
+      "voices": [
+        "us",
+        "uk"
+      ],
+      "sizeBytes": 212942698,
+      "sha256": "17749b1e9fe846bb0d1885bb9bfbbaa14eb8e77d51404bdc66c0fccdd4a091fe",
+      "lessons": 72,
+      "sentences": 1500,
+      "words": 804,
+      "dataVersion": 6,
+      "variants": {
+        "usOnly": {
+          "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE1_us.zip",
+          "voices": [
+            "us"
+          ],
+          "sizeBytes": 116899374,
+          "sha256": "37a1259d452df77a8ef0df0c153a594b4203d27e1f5a558aa536c6fcbc5bd6f1"
+        }
+      }
+    },
+    {
+      "bookId": 2,
+      "title": "新概念英语第2册",
+      "subtitle": "实践与进步",
+      "coverUrl": "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=400&fit=crop",
+      "coverFile": "cover.jpg",
+      "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE2.zip",
+      "voices": [
+        "us",
+        "uk"
+      ],
+      "sizeBytes": 328643215,
+      "sha256": "abc5c2fe57af5d2d01a78a91dae7c6073c42a537f0a665d7a4e94981800bd7cd",
+      "lessons": 96,
+      "sentences": 1157,
+      "words": 1106,
+      "dataVersion": 6,
+      "variants": {
+        "usOnly": {
+          "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE2_us.zip",
+          "voices": [
+            "us"
+          ],
+          "sizeBytes": 170410066,
+          "sha256": "01f3ddcac074469453b902dbaaf8feb2bb2fb6c7197dc4e01c005deb7ee53bbe"
+        }
+      }
+    },
+    {
+      "bookId": 3,
+      "title": "新概念英语第3册",
+      "subtitle": "培养技能",
+      "coverUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
+      "coverFile": "cover.jpg",
+      "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE3.zip",
+      "voices": [
+        "us",
+        "uk"
+      ],
+      "sizeBytes": 373264455,
+      "sha256": "d83e9df82863a616735a36cfcde59fe7c40aa4bd4098e24d17e425a7d0bbce62",
+      "lessons": 60,
+      "sentences": 1487,
+      "words": 720,
+      "dataVersion": 6,
+      "variants": {
+        "usOnly": {
+          "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE3_us.zip",
+          "voices": [
+            "us"
+          ],
+          "sizeBytes": 197215546,
+          "sha256": "de5ecab7b1f9b88d6560dc65c5f19e75d68dfb17bd36a9b5814e1e66bd340690"
+        }
+      }
+    },
+    {
+      "bookId": 4,
+      "title": "新概念英语第4册",
+      "subtitle": "流利英语",
+      "coverUrl": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=400&fit=crop",
+      "coverFile": "cover.jpg",
+      "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE4.zip",
+      "voices": [
+        "us",
+        "uk"
+      ],
+      "sizeBytes": 312861131,
+      "sha256": "f76642a1623c9c31e25d69e7a8d23d3f594a54e77fb885e384297c37ed5d85b5",
+      "lessons": 48,
+      "sentences": 899,
+      "words": 576,
+      "dataVersion": 6,
+      "variants": {
+        "usOnly": {
+          "packUrl": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/NCE4_us.zip",
+          "voices": [
+            "us"
+          ],
+          "sizeBytes": 164876996,
+          "sha256": "5fbc0e6391aff149ecc595629c5d5c6fd3f8ff3420f118981faf08ea9474a4e6"
+        }
+      }
+    }
+  ]
+}
