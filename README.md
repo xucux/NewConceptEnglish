@@ -1,4 +1,4 @@
-# NewConceptEnglishApp
+<h1 align="center">NewConceptEnglishApp</h1>
 
 <p align="center">
   <strong>面向《新概念英语》1–4 册的离线优先、可自托管学习应用</strong>
