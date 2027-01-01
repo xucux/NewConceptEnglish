@@ -8,8 +8,9 @@ import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 import '../../features/models/domain/asr_model_info.dart';
 import 'word_tts_engine.dart';
 
-/// 基于 sherpa-onnx OfflineTts（Kokoro 多语种）的离线语音合成器。
+/// 基于 sherpa-onnx OfflineTts 的离线语音合成器。
 ///
+/// 按 [TtsModelSpec.family] 构造对应引擎配置：kokoro / vits / matcha。
 /// 合成是同步的 CPU 计算，放到常驻后台 Isolate 里执行（模型只加载一次），
 /// 避免朗读时卡住 UI；请求按顺序串行处理，结果通过 [TtsClip] 返回。
 class KokoroSynth implements TtsSynth {
@@ -168,19 +169,49 @@ void _kokoroWorkerMain(List<Object?> args) {
     );
     String resolve(String rel) =>
         p.joinAll(<String>[dir, ...rel.split('/')]);
+    final int threads = (cfg['numThreads'] as num?)?.toInt() ?? 2;
 
-    tts = sherpa.OfflineTts(
-      sherpa.OfflineTtsConfig(
-        model: sherpa.OfflineTtsModelConfig(
+    sherpa.OfflineTtsModelConfig modelConfig;
+    switch (spec.family) {
+      case 'kokoro':
+        modelConfig = sherpa.OfflineTtsModelConfig(
           kokoro: sherpa.OfflineTtsKokoroModelConfig(
             model: resolve(spec.model),
             voices: resolve(spec.voices),
             tokens: resolve(spec.tokens),
             lexicon: spec.lexicons.map(resolve).join(','),
           ),
-          numThreads: (cfg['numThreads'] as num?)?.toInt() ?? 2,
+          numThreads: threads,
           debug: false,
-        ),
+        );
+      case 'vits':
+        modelConfig = sherpa.OfflineTtsModelConfig(
+          vits: sherpa.OfflineTtsVitsModelConfig(
+            model: resolve(spec.model),
+            lexicon: spec.lexicons.map(resolve).join(','),
+            tokens: resolve(spec.tokens),
+          ),
+          numThreads: threads,
+          debug: false,
+        );
+      case 'matcha':
+        modelConfig = sherpa.OfflineTtsModelConfig(
+          matcha: sherpa.OfflineTtsMatchaModelConfig(
+            acousticModel: resolve(spec.model),
+            vocoder: resolve(spec.vocoder),
+            lexicon: spec.lexicons.map(resolve).join(','),
+            tokens: resolve(spec.tokens),
+          ),
+          numThreads: threads,
+          debug: false,
+        );
+      default:
+        throw UnsupportedError('不支持的语音模型引擎族：${spec.family}');
+    }
+
+    tts = sherpa.OfflineTts(
+      sherpa.OfflineTtsConfig(
+        model: modelConfig,
         ruleFsts: spec.ruleFsts.map(resolve).join(','),
         maxNumSentences: 1,
         silenceScale: 0.2,

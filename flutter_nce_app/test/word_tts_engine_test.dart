@@ -263,6 +263,53 @@ void main() {
       expect(dataBytes ~/ 2, 240 + 2880 + 160);
     });
 
+    test('配置独立中文引擎（zhFamily=matcha）时：英文走主引擎，中文经约定 sid 路由到中文引擎', () async {
+      const TtsModelSpec dualSpec = TtsModelSpec(
+        family: 'kokoro',
+        model: 'model.int8.onnx',
+        voices: 'voices.bin',
+        tokens: 'tokens.txt',
+        voiceIds: <String, int>{'us': 0, 'uk': 2, 'zh': 3},
+        zhFamily: 'matcha',
+        zhModel: 'zh-matcha/model.onnx',
+        zhTokens: 'zh-matcha/tokens.txt',
+      );
+      final _FakeSynth enSynth = _FakeSynth();
+      final _FakeSynth zhSynth = _FakeSynth()..sampleRate = 22050;
+      final OfflineWordTtsEngine dual = OfflineWordTtsEngine(
+        spec: dualSpec,
+        synth: DualTtsSynth(primary: enSynth, zh: zhSynth),
+        player: player,
+        cacheDir: Directory('${dir.path}${Platform.pathSeparator}cache_dual'),
+      );
+      expect(
+        await dual.speakWord(
+          word: 'excuse',
+          meaningCn: '原谅',
+          pronunciation: Pronunciation.uk,
+        ),
+        isTrue,
+      );
+      expect(enSynth.calls.single.text, 'excuse');
+      expect(enSynth.calls.single.sid, 2);
+      expect(zhSynth.calls.single.text, '原谅');
+      expect(zhSynth.calls.single.sid, 0);
+      final File wav = File(player.played.single);
+      final ByteData bd = ByteData.sublistView(wav.readAsBytesSync());
+      expect(bd.getUint32(24, Endian.little), 24000); // 以英文片段采样率为准
+    });
+
+    test('未配置独立中文引擎且非 kokoro：中文 sid 回退为 0', () {
+      const TtsModelSpec vitsSpec = TtsModelSpec(
+        family: 'vits',
+        model: 'model.onnx',
+        voices: '',
+        tokens: 'tokens.txt',
+      );
+      expect(OfflineWordTtsEngine.zhSidFor(vitsSpec), 0);
+      expect(OfflineWordTtsEngine.zhSidFor(_spec), 3);
+    });
+
     test('缓存文件数超过上限时清理最旧文件', () async {
       final _FakePlayer p = _FakePlayer();
       final OfflineWordTtsEngine e = OfflineWordTtsEngine(

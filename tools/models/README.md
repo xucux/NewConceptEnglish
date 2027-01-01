@@ -17,9 +17,9 @@ python tools/resource_server/serve.py    # /models/manifest.json 与 /models/<id
 产物（`tools/dist/models/`）：
 - `asr-stream-en-zipformer-int8.zip`（约 69.3 MB，role=realtime_align）
 - `asr-offline-en-zipformer-int8.zip`（约 70.1 MB，role=shadowing_score）
-- `tts-kokoro-int8-multi-lang-v1_1.zip`（约 174.3 MB，role=word_tts；`LICENSE.txt` 随包，Apache-2.0）
+- `tts-kokoro-int8-multi-lang-v1_1.zip`（约 299.3 MB（含 zh-matcha/ 中文专用 Matcha 模型），role=word_tts；`LICENSE.txt` 随包，Apache-2.0）
 - `manifest.json`：`id / role / name / runtime / version / sizeBytes / sha256 / url / description / minFreeRamMb / files`；
-  `word_tts` 条目额外带 `tts` 配置：`{family:"kokoro", model, voices, tokens, lexicons[], ruleFsts[], voiceIds:{us:0, uk:2, zh:3}}`
+  `word_tts` 条目额外带 `tts` 配置：`{family:"kokoro", model, voices, tokens, lexicons[], ruleFsts[], voiceIds:{us:0, uk:2, zh:3}, zhFamily/zhModel/zhVocoder/zhTokens/zhLexicons/zhRuleFsts/zhVoiceId}`
 
 模型来源：
 - 流式：`https://hf-mirror.com/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26`（`chunk-16-left-128` int8 三件套 + tokens.txt）
@@ -40,3 +40,9 @@ python tools/resource_server/serve.py    # /models/manifest.json 与 /models/<id
 - 管理：启用/停用、删除（释放空间）、版本更新（`installedVersion != manifest.version` 显示「有更新」+ 不强制升级）；
 - 降级：无启用的 `shadowing_score` 模型 → 跟读页提示去模型中心、不开始录音；无 `realtime_align` 模型 → 跟读录制时静默降级为无实时高亮（评分不受影响）；无启用的 `word_tts` 模型（或离线合成失败）→ 单词朗读自动回退系统 TTS（`flutter_tts`），系统 TTS 也不可用时提示「去下载」跳转模型中心。
 - `word_tts` 运行时（App）：`KokoroSynth` 在常驻后台 Isolate 中加载 `OfflineTts`（模型只加载一次，2 线程），朗读时先查 `tts_cache/<sha1>.wav` 缓存（单词 en 音色 + 180ms 静音 + 中文释义 zh 音色合并为 16-bit WAV），命中即播；`OfflineWordTtsEngine` 负责缓存与单条播放（新朗读自动停掉上一条），`JustAudioTtsPlayer` 用 `just_audio` 播放。安装模型时 `ModelsController` 把 manifest 的 `tts` 配置写入 `app_settings['model.ttsSpec.<id>']`，供朗读时构造引擎。
+
+
+中文专用 Matcha 模型（可选，放到 `tools/.cache/models/matcha-zh-baker/`，文件：model.onnx / vocos-22khz-univ.onnx / tokens.txt / lexicon.txt / date.fst / number.fst / phone.fst）：
+- 声学模型：https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-baker.tar.bz2（解压后 model-steps-3.onnx 重命名为 model.onnx）
+- vocoder：https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-22khz-univ.onnx
+- 数据集 BZNSYP 仅限非商业用途，商用前请确认授权

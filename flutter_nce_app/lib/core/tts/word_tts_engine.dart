@@ -20,7 +20,7 @@ class TtsClip {
   bool get isEmpty => samples.isEmpty;
 }
 
-/// 离线语音合成后端抽象（生产实现：KokoroSynth / sherpa-onnx；测试注入假实现）。
+/// 离线语音合成后端抽象（生产实现：SherpaTtsSynth / sherpa-onnx；测试注入假实现）。
 abstract interface class TtsSynth {
   Future<TtsClip> synthesize({
     required String text,
@@ -29,6 +29,44 @@ abstract interface class TtsSynth {
   });
 
   Future<void> dispose();
+}
+
+/// 英文与中文释义分开配置不同模型（如英文 Kokoro + 中文 Matcha）时，
+/// 由该适配器把 `sid < 0`（约定值，见 [OfflineWordTtsEngine.zhSidSentinel]）路由到中文引擎。
+class DualTtsSynth implements TtsSynth {
+  DualTtsSynth({required this.primary, this.zh});
+
+  final TtsSynth primary;
+
+  /// 中文专用合成器；为 null 时所有请求都走 [primary]。
+  final TtsSynth? zh;
+
+  @override
+  Future<TtsClip> synthesize({
+    required String text,
+    required int sid,
+    required double speed,
+  }) {
+    final TtsSynth? zhSynth = zh;
+    if (zhSynth != null && sid < 0) {
+      return zhSynth.synthesize(text: text, sid: 0, speed: speed);
+    }
+    return primary.synthesize(
+      text: text,
+      sid: sid < 0 ? 0 : sid,
+      speed: speed,
+    );
+  }
+
+  @override
+  Future<void> dispose() async {
+    try {
+      await primary.dispose();
+    } catch (_) {}
+    try {
+      await zh?.dispose();
+    } catch (_) {}
+  }
 }
 
 /// 播放合成结果（生产实现：just_audio；测试注入假实现）。
@@ -121,6 +159,17 @@ class OfflineWordTtsEngine {
 
   int _token = 0;
 
+  /// 中文释义合成时传给 [TtsSynth.synthesize] 的约定 sid：
+  /// 由 [DualTtsSynth] 识别并路由到中文专用引擎；单引擎时回退到 `spec.voiceId('zh', 3)`。
+  static const int zhSidSentinel = -1;
+
+  /// 计算中文释义合成使用的 sid：配置了独立中文引擎（[TtsModelSpec.hasZhEngine]）时
+  /// 使用 [zhSidSentinel] 交给 [DualTtsSynth] 路由；否则使用当前引擎的中文音色 id。
+  static int zhSidFor(TtsModelSpec spec) {
+    if (spec.hasZhEngine) return zhSidSentinel;
+    return spec.voiceId('zh', spec.family == 'kokoro' ? 3 : 0);
+  }
+
   int _sidFor(Pronunciation pronunciation) => spec.voiceId(
     pronunciation == Pronunciation.uk ? 'uk' : 'us',
     pronunciation == Pronunciation.uk ? 2 : 0,
@@ -133,7 +182,8 @@ class OfflineWordTtsEngine {
     required int zhSid,
   }) {
     final String key =
-        '${spec.family}|${spec.model}|$word|$meaningCn|$enSid|$zhSid|'
+        '${spec.family}|${spec.zhFamily}|${spec.model}|${spec.zhModel}|$word|'
+        '$meaningCn|$enSid|$zhSid|'
         '${wordSpeed.toStringAsFixed(2)}|${meaningSpeed.toStringAsFixed(2)}';
     final String hash = sha1.convert(utf8.encode(key)).toString();
     return File(p.join(cacheDir.path, '$hash.wav'));
@@ -153,7 +203,7 @@ class OfflineWordTtsEngine {
 
       final String meaning = meaningCn.trim();
       final int enSid = _sidFor(pronunciation);
-      final int zhSid = spec.voiceId('zh', 3);
+      final int zhSid = zhSidFor(spec);
       final File cacheFile = cacheFileFor(
         word: text,
         meaningCn: meaning,

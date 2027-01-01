@@ -55,7 +55,8 @@ SPECS = [
         "dir": "kokoro-int8-multi-lang-v1_1",
         "description": (
             "Kokoro v1.1-zh int8 离线语音合成（Apache-2.0，103 音色，24kHz），"
-            "用于单词与中文释义朗读；首次朗读约需 1–2 秒合成，之后命中本地缓存（约 175MB）"
+            "用于单词与中文释义朗读；首次朗读约需 1–2 秒合成，之后命中本地缓存"
+            "（含 Matcha 中文专用模型约 290MB）"
         ),
         "minFreeRamMb": 600,
         # 显式列出随包文件（相对模型目录的 posix 路径）；dict/espeak-ng-data 在 sherpa-onnx 2.0 已不需要
@@ -72,6 +73,7 @@ SPECS = [
             "LICENSE.txt",
         ],
         # App 按此配置构造 sherpa-onnx OfflineTts（与模型文件布局解耦，不硬编码文件名）
+        # zh* 字段：中文释义改用 Matcha-TTS 中文专用模型（与英文 Kokoro 共用同一模型目录）
         "tts": {
             "family": "kokoro",
             "model": "model.int8.onnx",
@@ -82,8 +84,34 @@ SPECS = [
             # Kokoro v1.1-zh voices.bin 顺序（按 HF voices 目录字典序）：
             # 0=af_maple(美音女) 1=af_sol 2=bf_vale(英音女) 3..=zf_001..zm_100(普通话)
             "voiceIds": {"us": 0, "uk": 2, "zh": 3},
+            # 中文专用引擎（Matcha-TTS zh-baker）：文件缺失/加载失败时自动回退 Kokoro 中文音色
+            "zhFamily": "matcha",
+            "zhModel": "zh-matcha/model.onnx",
+            "zhVocoder": "zh-matcha/vocos-22khz-univ.onnx",
+            "zhTokens": "zh-matcha/tokens.txt",
+            "zhLexicons": ["zh-matcha/lexicon.txt"],
+            "zhRuleFsts": [
+                "zh-matcha/date.fst",
+                "zh-matcha/number.fst",
+                "zh-matcha/phone.fst",
+            ],
+            "zhVoiceId": 0,
         },
     },
+]
+
+# 中文释义专用 Matcha-TTS 模型（tools/.cache/models/matcha-zh-baker），随 word_tts 模型包一起分发到
+# `zh-matcha/` 子目录。缺目录时跳过（App 自动回退 Kokoro 中文音色）。
+ZH_MATCHA_DIR = "matcha-zh-baker"
+ZH_MATCHA_PREFIX = "zh-matcha"
+ZH_MATCHA_FILES = [
+    "model.onnx",
+    "vocos-22khz-univ.onnx",
+    "tokens.txt",
+    "lexicon.txt",
+    "date.fst",
+    "number.fst",
+    "phone.fst",
 ]
 
 
@@ -118,6 +146,19 @@ def build_models(cache: Path, dist: Path, *, model_version_suffix: str = "") -> 
             if not files:
                 raise FileNotFoundError(f"模型目录为空：{src_dir}")
             rel_files = [p.name for p in files]
+        # word_tts 可选附带中文专用 Matcha 模型（放到 zh-matcha/ 子目录）
+        if spec.get("tts") and spec["tts"].get("zhFamily") == "matcha":
+            zh_dir = cache / ZH_MATCHA_DIR
+            zh_files = [zh_dir / name for name in ZH_MATCHA_FILES]
+            if all(f.is_file() for f in zh_files):
+                files = list(files) + zh_files
+                rel_files = list(rel_files) + [f"{ZH_MATCHA_PREFIX}/{n}" for n in ZH_MATCHA_FILES]
+            else:
+                print(f"警告：缺少中文 Matcha 模型目录/文件（{zh_dir}），跳过 zh-matcha，App 将回退 Kokoro 中文音色", file=sys.stderr)
+                for key in list(spec["tts"].keys()):
+                    if key.startswith("zh") and key != "zhVoiceId":
+                        spec["tts"].pop(key)
+                spec["tts"].pop("zhVoiceId", None)
         zip_name = f"{spec['id']}.zip"
         zip_path = out_dir / zip_name
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as zf:

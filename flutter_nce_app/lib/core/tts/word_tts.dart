@@ -178,26 +178,72 @@ class OfflineFirstWordTts implements WordTts {
 }
 
 bool _specFileExists(String modelDir, String rel) {
+  if (rel.isEmpty) return false;
   final String path = p.joinAll(<String>[modelDir, ...rel.split('/')]);
   return File(path).existsSync();
 }
 
 bool _specFilesExist(String modelDir, TtsModelSpec spec) {
-  if (spec.model.isEmpty || spec.voices.isEmpty || spec.tokens.isEmpty) {
+  if (spec.model.isEmpty || spec.tokens.isEmpty) return false;
+  if (spec.family == 'kokoro' && spec.voices.isEmpty) return false;
+  if (spec.family == 'matcha' && spec.vocoder.isEmpty) return false;
+  if (!_specFileExists(modelDir, spec.model) ||
+      !_specFileExists(modelDir, spec.tokens)) {
     return false;
   }
-  if (!_specFileExists(modelDir, spec.model) ||
-      !_specFileExists(modelDir, spec.voices) ||
-      !_specFileExists(modelDir, spec.tokens)) {
+  if (spec.voices.isNotEmpty && !_specFileExists(modelDir, spec.voices)) {
+    return false;
+  }
+  if (spec.vocoder.isNotEmpty && !_specFileExists(modelDir, spec.vocoder)) {
     return false;
   }
   for (final String rel in <String>[...spec.lexicons, ...spec.ruleFsts]) {
     if (!_specFileExists(modelDir, rel)) return false;
   }
+  if (spec.hasZhEngine) {
+    if (!_specFileExists(modelDir, spec.zhModel) ||
+        !_specFileExists(modelDir, spec.zhTokens)) {
+      return false;
+    }
+    if (spec.zhFamily == 'matcha' &&
+        !_specFileExists(modelDir, spec.zhVocoder)) {
+      return false;
+    }
+    for (final String rel in <String>[...spec.zhLexicons, ...spec.zhRuleFsts]) {
+      if (!_specFileExists(modelDir, rel)) return false;
+    }
+  }
   return true;
 }
 
-/// 全局单词朗读实例：离线 Kokoro（word_tts 模型）优先，系统 TTS 兜底。
+const Set<String> _supportedFamilies = <String>{'kokoro', 'vits', 'matcha'};
+
+/// 为指定引擎族创建合成器；中文专用引擎复用同一模型目录，但使用 zh* 文件配置。
+Future<TtsSynth> _startSynthFor({
+  required String modelDir,
+  required TtsModelSpec spec,
+  required String family,
+  int numThreads = 2,
+}) {
+  final TtsModelSpec effective = family == spec.family
+      ? spec
+      : TtsModelSpec(
+          family: family,
+          model: spec.zhModel,
+          voices: '',
+          tokens: spec.zhTokens,
+          vocoder: spec.zhVocoder,
+          lexicons: spec.zhLexicons,
+          ruleFsts: spec.zhRuleFsts,
+        );
+  return KokoroSynth.start(
+    modelDir: modelDir,
+    spec: effective,
+    numThreads: numThreads,
+  );
+}
+
+/// 全局单词朗读实例：离线合成（word_tts 模型）优先，系统 TTS 兜底。
 /// 每次朗读时实时查询 DB（安装/停用/删除模型后无需重启即可生效）；测试可覆盖为假实现。
 final wordTtsProvider = Provider<WordTts>((Ref ref) {
   OfflineWordTtsEngine? engine;
@@ -242,16 +288,32 @@ final wordTtsProvider = Provider<WordTts>((Ref ref) {
     } catch (_) {
       return null;
     }
-    if (spec.family != 'kokoro') return null;
+    if (!_supportedFamilies.contains(spec.family)) return null;
+    if (spec.hasZhEngine && !_supportedFamilies.contains(spec.zhFamily)) {
+      return null;
+    }
     final String modelDir = row.localPath!;
     if (!_specFilesExist(modelDir, spec)) return null;
 
     final ResourceStorage storage = await storageFuture;
-    final KokoroSynth synth = await KokoroSynth.start(
+    final TtsSynth primary = await _startSynthFor(
       modelDir: modelDir,
       spec: spec,
-      numThreads: 2,
+      family: spec.family,
     );
+    TtsSynth synth = primary;
+    if (spec.hasZhEngine) {
+      try {
+        final TtsSynth zh = await _startSynthFor(
+          modelDir: modelDir,
+          spec: spec,
+          family: spec.zhFamily,
+        );
+        synth = DualTtsSynth(primary: primary, zh: zh);
+      } catch (_) {
+        // 中文专用模型加载失败：保留主引擎（Kokoro 自带中文音色），不中断英文朗读
+      }
+    }
     final OfflineWordTtsEngine created = OfflineWordTtsEngine(
       spec: spec,
       synth: synth,
