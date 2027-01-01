@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T03:21:03Z",
+  "generatedAt": "2027-01-01T07:07:39Z",
   "models": [
     {
       "id": "asr-stream-en-zipformer-int8",
@@ -48,10 +48,10 @@
       "name": "单词朗读语音模型（Kokoro 中英双语）",
       "runtime": "sherpa-onnx",
       "version": "1.0.0",
-      "sizeBytes": 182723618,
-      "sha256": "069dd51e989cd3cb2819ef28e5d89f244fd2019fa964c6bf3e0f44a61721690a",
+      "sizeBytes": 313828646,
+      "sha256": "860fdbe5bc429ae5d00037b2873ca1221003cae5162a0aff429c8564a2ef2cbd",
       "url": "https://github.com/xucux/NewConceptEnglish/releases/download/resources-v6/tts-kokoro-int8-multi-lang-v1_1.zip",
-      "description": "Kokoro v1.1-zh int8 离线语音合成（Apache-2.0，103 音色，24kHz），用于单词与中文释义朗读；首次朗读约需 1–2 秒合成，之后命中本地缓存（约 175MB）",
+      "description": "Kokoro v1.1-zh int8 离线语音合成（Apache-2.0，103 音色，24kHz），用于单词与中文释义朗读；首次朗读约需 1–2 秒合成，之后命中本地缓存（含 Matcha 中文专用模型约 290MB）",
       "minFreeRamMb": 600,
       "minAppVersion": "0.1.0",
       "files": [
@@ -64,7 +64,14 @@
         "date-zh.fst",
         "number-zh.fst",
         "phone-zh.fst",
-        "LICENSE.txt"
+        "LICENSE.txt",
+        "zh-matcha/model.onnx",
+        "zh-matcha/vocos-22khz-univ.onnx",
+        "zh-matcha/tokens.txt",
+        "zh-matcha/lexicon.txt",
+        "zh-matcha/date.fst",
+        "zh-matcha/number.fst",
+        "zh-matcha/phone.fst"
       ],
       "tts": {
         "family": "kokoro",
@@ -85,7 +92,20 @@
           "us": 0,
           "uk": 2,
           "zh": 3
-        }
+        },
+        "zhFamily": "matcha",
+        "zhModel": "zh-matcha/model.onnx",
+        "zhVocoder": "zh-matcha/vocos-22khz-univ.onnx",
+        "zhTokens": "zh-matcha/tokens.txt",
+        "zhLexicons": [
+          "zh-matcha/lexicon.txt"
+        ],
+        "zhRuleFsts": [
+          "zh-matcha/date.fst",
+          "zh-matcha/number.fst",
+          "zh-matcha/phone.fst"
+        ],
+        "zhVoiceId": 0
       }
     }
   ]
