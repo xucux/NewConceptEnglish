@@ -58,6 +58,21 @@ flutter run
 2. **公开静态资源 JSON（内部直链）**：把 `manifest.json` 与资源包放到任意静态托管/CDN，App 资源地址填该 `manifest.json`（`packUrl` 可为相对路径或绝对直链）；
 3. **本地文件导入**：把分册 zip 传到手机，App「离线资源管理 → 导入 zip」直接安装。
 
+其中方式 2 的「静态资源 json + 直链」可以直接落在 GitHub 上（无需自有 CDN）：
+大文件（资源包 / 模型 zip）作为 **GitHub Release 附件**，几 KB 的清单 JSON 提交到仓库
+`resource-manifest/`，内部全部改写为 Release 直链。详见 `resource-manifest/README.md` 与
+`tools/publish_resources.py`（一条命令完成上传与清单改写）：
+
+```bash
+python tools/publish_resources.py        # 需 gh CLI 已登录、仓库公开
+# App 资源地址填：
+# https://raw.githubusercontent.com/<owner>/<repo>/main/resource-manifest/manifest.json
+```
+
+限制说明：Release 附件单文件上限 2GiB（当前最大单包 356MB，总量约 2.1GB 均可）；
+LFS 免费额度（1GiB/月带宽）与 raw 单文件 100MB 上限都不适合放资源包，不要用；
+不建议把资源打进 GHCR 镜像（镜像会膨胀 2GB+，更新资源需重推镜像）。
+
 ## 可选：账号与云端同步
 
 - 默认完全离线：所有学习数据仅保存在本机 SQLite，不会上传。

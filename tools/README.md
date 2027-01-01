@@ -63,6 +63,10 @@ tools/dist/
 
 对齐与模型子目录文档：[`alignment/README.md`](alignment/README.md)、[`models/README.md`](models/README.md)。
 
+资源分发（GitHub Release 直链）：`python publish_resources.py` 把 `dist/` 的资源包与模型 zip 上传为
+GitHub Release `resources-v<dataVersion>` 附件，并把 `manifest.json` / `models/manifest.json` 改写为直链后写入
+仓库 `resource-manifest/`（App 资源地址填 raw 链接即可）。见 [`publish_resources.py`](publish_resources.py) 与 [`../resource-manifest/README.md`](../resource-manifest/README.md)。
+
 ## 测试
 
 ```bash
