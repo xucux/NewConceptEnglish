@@ -9,6 +9,7 @@
   <a href="https://github.com/xucux/NewConceptEnglish/releases"><img src="https://img.shields.io/github/v/release/xucux/NewConceptEnglish?display_name=tag" alt="Release"></a>
   <a href="https://github.com/xucux/NewConceptEnglish/stargazers"><img src="https://img.shields.io/github/stars/xucux/NewConceptEnglish" alt="Stars"></a>
   <a href="https://github.com/xucux/NewConceptEnglish/issues"><img src="https://img.shields.io/github/issues/xucux/NewConceptEnglish" alt="Issues"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Flutter-3.44.2-02569B?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go" alt="Go">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python" alt="Python">
@@ -17,6 +18,22 @@
 一个围绕《新概念英语》1–4 册（276 课）构建的完整学习与数据工具链：**Flutter 客户端**（Android 优先，离线优先）+ **Go 单二进制自托管后端**（资源分发 / 账号 / 学习数据同步）+ **Python 数据清洗、强制对齐与模型打包管线**。默认完全离线运行；需要多设备同步时，可接入自己的服务器。
 
 > 仓库地址：<https://github.com/xucux/NewConceptEnglish>
+
+## 实机截图
+
+
+<p align="center">
+  <img src="doc/screenshots/01-courses.png" width="200" alt="课程列表">
+  <img src="doc/screenshots/02-lessons.png" width="200" alt="分册课次">
+  <img src="doc/screenshots/03-listening.png" width="200" alt="课文精听与点读">
+  <img src="doc/screenshots/04-words.png" width="200" alt="本课单词">
+</p>
+<p align="center">
+  <img src="doc/screenshots/05-practice.png" width="200" alt="本课练习">
+  <img src="doc/screenshots/06-quiz.png" width="200" alt="词义选择作答">
+  <img src="doc/screenshots/07-stats.png" width="200" alt="学习统计">
+  <img src="doc/screenshots/08-me.png" width="200" alt="我的">
+</p>
 
 ## 特性
 
@@ -198,9 +215,9 @@ git add resource-manifest && git commit && git push
 
 ## 许可证与版权
 
+- 本项目源代码与工具脚本采用 [Apache License 2.0](LICENSE) 许可（Copyright 2027 xucux），可自由使用、修改与分发，但须保留版权与许可声明。
 - 《新概念英语》课文、音频及封面等学习素材的版权归原出版方所有；本项目提供的是学习工具与自托管分发能力，请自行确保所导入素材的使用符合当地法律法规。
 - 项目内置与打包的第三方开源组件各自遵循原许可，例如：霞鹜文楷 / 思源黑体 / 思源宋体 / 得意黑（SIL OFL 1.1）、阿里巴巴普惠体 3.0、Kokoro 语音模型（Apache-2.0）、sherpa-onnx、bbolt、ECDICT 等；许可文本随应用「开源许可」页面与 [`flutter_nce_app/assets/fonts/licenses/`](flutter_nce_app/assets/fonts/licenses/) 提供。
-- 本仓库尚未添加顶层 `LICENSE` 文件，代码许可条款待补充。
 
 ## 贡献
 
